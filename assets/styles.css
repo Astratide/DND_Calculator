@@ -8349,3 +8349,37 @@ html[data-theme="dark"] .roh-combat-extra-table select.is-empty {
 .spellbook-lookup-button[hidden] {
   display: none !important;
 }
+
+/* 窄屏角色信息表格自适应 */
+@media (max-width: 560px) {
+  .character-details-table {
+    table-layout: fixed;
+  }
+
+  .character-details-table th {
+    width: 17%;
+    min-width: 2.5em;
+    padding: 4px 3px;
+    font-size: 0.78rem;
+  }
+
+  .character-details-table td {
+    width: 33%;
+    min-width: 2.5em;
+  }
+
+  .character-details-table input {
+    min-width: 0;
+    padding: 4px 2px;
+    font-size: 0.8rem;
+  }
+
+  .unit-input-wrap {
+    gap: 2px;
+  }
+
+  .unit-conversion {
+    padding-right: 2px;
+    font-size: 0.62rem;
+  }
+}

@@ -7013,12 +7013,26 @@ ${buildIframeZoomActions()}
       requestAnimationFrame(alignPlusIndicators);
     }
 
-    function addEquipmentPlusButton(table, label, handler) {
+    function addEquipmentPlusButton(table, label, handler, options = {}) {
       const scroll = table.closest(".equipment-scroll");
       if (!scroll || scroll.querySelector(".equipment-table-actions")) return;
 
       const bar = document.createElement("div");
       bar.className = "equipment-table-actions";
+      if (options.reference) {
+        const reference = document.createElement("button");
+        reference.type = "button";
+        reference.className = "equipment-reference equipment-table-reference reference-tooltip-trigger reference-click-help";
+        reference.textContent = "万器大全速查";
+        reference.setAttribute("aria-label", "查看万器大全");
+        reference.title = "查看万器大全";
+        reference.dataset.referenceTooltip = "class-lookup";
+        reference.dataset.lookupTitle = "万器大全 Equipment";
+        reference.dataset.lookupSource = "5e不全书";
+        reference.dataset.lookupUrl = "https://5echm.kagangtuya.top/topics/速查/5E万器大全.htm";
+        bindReferenceTooltipTrigger(reference);
+        bar.append(reference);
+      }
       const button = document.createElement("button");
       button.type = "button";
       button.className = "equipment-add";
@@ -13165,7 +13179,7 @@ ${buildIframeZoomActions()}
       const row = createAddedMagicEquipmentRow();
       magicEquipmentBody.append(row);
       row.querySelector(".magic-equipment-name")?.focus();
-    });
+    }, { reference: true });
 
     const ROH_RACE_PAGE_BASE = "https://astratide.github.io/ROH-online/topics/第三章：种族一览/";
     let rohExtensionPromise = null;
