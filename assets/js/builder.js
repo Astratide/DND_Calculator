@@ -5631,6 +5631,9 @@ ${buildIframeZoomActions()}
       const alternateTitle = target.dataset.lookupAltTitle || "其他页面";
       const tabLabel = target.dataset.lookupTabLabel || title;
       const alternateTabLabel = target.dataset.lookupAltTabLabel || alternateTitle;
+      const sandboxAttribute = target.dataset.lookupSandbox
+        ? ` sandbox="${escapePlainText(target.dataset.lookupSandbox)}"`
+        : "";
       const pageTabs = alternateUrl
         ? `<div class="lookup-page-tabs">
 <button class="lookup-page-tab is-active" type="button" data-lookup-page-url="${url}" data-lookup-page-title="${escapePlainText(title)}">${escapePlainText(tabLabel)}</button>
@@ -5660,7 +5663,7 @@ ${noteHtml}
       return `${header}
 ${pageTabs}
 ${noteHtml}
-<div class="spell-lookup-frame-wrap"><iframe class="spell-lookup-frame" src="${url}" title="${escapePlainText(title)}" loading="eager" referrerpolicy="no-referrer"></iframe></div>
+<div class="spell-lookup-frame-wrap"><iframe class="spell-lookup-frame" src="${url}" title="${escapePlainText(title)}" loading="eager" referrerpolicy="no-referrer"${sandboxAttribute}></iframe></div>
 <div class="spell-lookup-note">此速查来自 5e不全书，需要联网加载。若内容未显示，请点击此处——><a href="${url}" target="_blank" rel="noopener noreferrer">“在新窗口打开”</a>。</div>
 <span class="spell-lookup-resize" title="调整大小" aria-hidden="true"></span>`;
     }
@@ -7030,6 +7033,7 @@ ${buildIframeZoomActions()}
         reference.dataset.lookupTitle = "万器大全 Equipment";
         reference.dataset.lookupSource = "5e不全书";
         reference.dataset.lookupUrl = "https://5echm.kagangtuya.top/topics/速查/5E万器大全.htm";
+        reference.dataset.lookupSandbox = "allow-same-origin allow-forms";
         bindReferenceTooltipTrigger(reference);
         bar.append(reference);
       }
