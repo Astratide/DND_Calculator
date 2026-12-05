@@ -42,6 +42,7 @@
   const rollBody = document.getElementById("attribute-roll-body");
   const rollButton = document.getElementById("attribute-roll-button");
   const rollResult = document.getElementById("attribute-roll-result");
+  const rollHistoryBox = document.getElementById("attribute-roll-history");
   const manualBody = document.getElementById("attribute-manual-body");
 
   let costRows = defaultCosts.map((row) => ({ ...row }));
@@ -56,6 +57,8 @@
   let standardBackgroundScores = Object.fromEntries(abilityDefs.map((ability) => [ability.key, 0]));
   let standardGrowthScores = Object.fromEntries(abilityDefs.map((ability) => [ability.key, 0]));
   let rolledScores = [];
+  let rollHistory = [];
+  let selectedRollHistoryIndex = -1;
   let rolledInitialScores = Object.fromEntries(abilityDefs.map((ability) => [ability.key, ""]));
   let rollBackgroundScores = Object.fromEntries(abilityDefs.map((ability) => [ability.key, 0]));
   let rollGrowthScores = Object.fromEntries(abilityDefs.map((ability) => [ability.key, 0]));
@@ -64,6 +67,18 @@
   let manualGrowthScores = Object.fromEntries(abilityDefs.map((ability) => [ability.key, 0]));
 
   const ATTRIBUTE_INITIALS_STORAGE_KEY = "dnd5e2024.attributeInitialScores";
+
+  function formatSignedModifier(input) {
+    const raw = input.value.trim();
+    if (!/^[+-]?\d+$/.test(raw)) return;
+    const value = Number(raw);
+    const formatted = value > 0 ? `+${value}` : String(value);
+    if (input.value === formatted) return;
+    input.value = formatted;
+    if (document.activeElement === input && typeof input.setSelectionRange === "function") {
+      input.setSelectionRange(formatted.length, formatted.length);
+    }
+  }
 
   function currentInitialScores(mode) {
     const scores = {};
@@ -261,8 +276,8 @@
       backgroundPlus.textContent = "+";
       backgroundPlus.setAttribute("aria-hidden", "true");
       const backgroundInput = document.createElement("input");
-      backgroundInput.type = "number";
-      backgroundInput.step = "1";
+      backgroundInput.type = "text";
+      backgroundInput.inputMode = "numeric";
       backgroundInput.className = "attribute-mod-input";
       backgroundInput.value = String(backgroundScores[ability.key] || "");
       backgroundInput.setAttribute("aria-label", `${ability.name}背景加值`);
@@ -270,9 +285,11 @@
       backgroundInput.addEventListener("input", () => {
         backgroundScores[ability.key] = Number(backgroundInput.value) || 0;
         backgroundWrap.classList.toggle("has-value", backgroundInput.value.trim() !== "");
+        formatSignedModifier(backgroundInput);
         updatePointBuy();
       });
       backgroundInput.addEventListener("blur", () => {
+        formatSignedModifier(backgroundInput);
         if ((Number(backgroundInput.value) || 0) === 0) {
           backgroundInput.value = "";
           backgroundWrap.classList.remove("has-value");
@@ -289,8 +306,8 @@
       growthPlus.textContent = "+";
       growthPlus.setAttribute("aria-hidden", "true");
       const growthInput = document.createElement("input");
-      growthInput.type = "number";
-      growthInput.step = "1";
+      growthInput.type = "text";
+      growthInput.inputMode = "numeric";
       growthInput.className = "attribute-mod-input";
       growthInput.value = String(growthScores[ability.key] || "");
       growthInput.setAttribute("aria-label", `${ability.name}成长加值`);
@@ -298,9 +315,11 @@
       growthInput.addEventListener("input", () => {
         growthScores[ability.key] = Number(growthInput.value) || 0;
         growthWrap.classList.toggle("has-value", growthInput.value.trim() !== "");
+        formatSignedModifier(growthInput);
         updatePointBuy();
       });
       growthInput.addEventListener("blur", () => {
+        formatSignedModifier(growthInput);
         if ((Number(growthInput.value) || 0) === 0) {
           growthInput.value = "";
           growthWrap.classList.remove("has-value");
@@ -348,8 +367,8 @@
     plus.textContent = "+";
     plus.setAttribute("aria-hidden", "true");
     const input = document.createElement("input");
-    input.type = "number";
-    input.step = "1";
+    input.type = "text";
+    input.inputMode = "numeric";
     input.className = "attribute-mod-input";
     input.value = state[ability.key] ? String(state[ability.key]) : "";
     input.setAttribute("aria-label", `${ability.name}${label}`);
@@ -357,9 +376,11 @@
     input.addEventListener("input", () => {
       state[ability.key] = Number(input.value) || 0;
       wrap.classList.toggle("has-value", input.value.trim() !== "");
+      formatSignedModifier(input);
       onChange();
     });
     input.addEventListener("blur", () => {
+      formatSignedModifier(input);
       if ((Number(input.value) || 0) === 0) {
         input.value = "";
         wrap.classList.remove("has-value");
@@ -512,6 +533,54 @@
         onInitialChange: () => publishInitialScores("standard")
       }
     );
+  }
+
+  function applyRollScores(scores) {
+    rolledScores = [...scores];
+    rolledInitialScores = Object.fromEntries(
+      abilityDefs.map((ability, index) => [ability.key, index < rolledScores.length ? String(index) : ""])
+    );
+    const total = rolledScores.reduce((sum, score) => sum + score, 0);
+    rollResult.textContent = `掷骰结果：${rolledScores.join("，")} = ${total}`;
+    renderRollTable();
+    publishInitialScores("roll");
+  }
+
+  function renderRollHistory() {
+    if (!rollHistoryBox) return;
+    rollHistoryBox.replaceChildren();
+    rollHistoryBox.hidden = rollHistory.length === 0;
+    rollHistory.forEach((record, index) => {
+      const row = document.createElement("div");
+      row.className = "attribute-roll-history-row";
+      row.classList.toggle("is-selected", index === selectedRollHistoryIndex);
+
+      const result = document.createElement("span");
+      result.className = "attribute-roll-history-result";
+      result.textContent = `掷骰结果：${record.scores.join("，")}`;
+
+      const total = document.createElement("span");
+      total.className = "attribute-roll-history-total";
+      total.textContent = `= ${record.scores.reduce((sum, score) => sum + score, 0)}`;
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "attribute-roll-history-check";
+      check.checked = index === selectedRollHistoryIndex;
+      check.setAttribute("aria-label", `使用第 ${index + 1} 组掷骰结果`);
+      check.addEventListener("change", () => {
+        if (!check.checked) {
+          check.checked = true;
+          return;
+        }
+        selectedRollHistoryIndex = index;
+        applyRollScores(record.scores);
+        renderRollHistory();
+      });
+
+      row.append(result, total, check);
+      rollHistoryBox.append(row);
+    });
   }
 
   function roll4d6() {
@@ -667,19 +736,19 @@
   });
 
   rollButton.addEventListener("click", () => {
-    rolledScores = Array.from({ length: 6 }, roll4d6).sort((a, b) => b - a);
-    rolledInitialScores = Object.fromEntries(
-      abilityDefs.map((ability, index) => [ability.key, index < rolledScores.length ? String(index) : ""])
-    );
-    rollResult.textContent = `掷骰结果：${rolledScores.join("、")}`;
-    renderRollTable();
-    publishInitialScores("roll");
+    const scores = Array.from({ length: 6 }, roll4d6).sort((a, b) => b - a);
+    rollHistory.unshift({ scores });
+    rollHistory = rollHistory.slice(0, 5);
+    selectedRollHistoryIndex = 0;
+    applyRollScores(scores);
+    renderRollHistory();
   });
 
   renderCostTable();
   rebuildBuyTable();
   renderStandardTable();
   renderRollTable();
+  renderRollHistory();
   renderManualTable();
   setMode("pointbuy");
 })();

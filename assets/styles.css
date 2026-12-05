@@ -8383,3 +8383,178 @@ html[data-theme="dark"] .roh-combat-extra-table select.is-empty {
     font-size: 0.62rem;
   }
 }
+
+/* 自定义职业时可编辑的施法摘要数值 */
+.spell-summary-value {
+  width: 5.5em;
+  min-width: 0;
+  padding: 1px 3px;
+  color: #800000;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: bold;
+  text-align: right;
+}
+
+.spell-summary-value[readonly] {
+  cursor: default;
+}
+
+.spell-summary-value.is-editable {
+  background: #fff;
+  border-bottom: 1px solid #800000;
+  text-align: center;
+}
+
+.spell-summary-value.is-empty {
+  color: #888;
+}
+
+html[data-theme="dark"] .spell-summary-value {
+  color: #f0c45e;
+}
+
+html[data-theme="dark"] .spell-summary-value.is-editable {
+  color: #f0c45e;
+  background: #2a2a2a;
+  border-bottom-color: #c08080;
+}
+
+/* 掷骰生成历史 */
+.attribute-roll-history {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 10px;
+}
+
+.attribute-roll-history[hidden] {
+  display: none;
+}
+
+.attribute-roll-history-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  padding: 4px 8px;
+  color: #111;
+  background: #f7f7f7;
+  border: 1px solid #d2d2d2;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  font-size: 0.84rem;
+}
+
+.attribute-roll-history-row.is-selected {
+  border-color: #800000;
+}
+
+.attribute-roll-history-result {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.attribute-roll-history-total {
+  flex: 0 0 auto;
+  color: #800000;
+  font-weight: bold;
+}
+
+.attribute-roll-history-check {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #800000;
+}
+
+html[data-theme="dark"] .attribute-roll-history-row {
+  color: #eee;
+  background: #2a2a2a;
+  border-color: #555;
+}
+
+/* 怪物数据对照表始终保留七行表格，窄屏横向滚动 */
+@media (max-width: 620px) {
+  .design-table-card .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .design-table {
+    display: table !important;
+    min-width: 520px !important;
+    width: 100% !important;
+    table-layout: auto !important;
+    font-size: 0.82rem !important;
+  }
+
+  .design-table thead {
+    display: table-header-group !important;
+  }
+
+  .design-table tbody {
+    display: table-row-group !important;
+  }
+
+  .design-table tr {
+    display: table-row !important;
+    grid-template-columns: none !important;
+    gap: normal !important;
+    padding: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .design-table th,
+  .design-table td {
+    display: table-cell !important;
+    padding: 5px 6px !important;
+    border-bottom: 1px solid #ddd !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+
+  .design-table td::before {
+    display: none !important;
+    content: none !important;
+  }
+}
+
+/* 专长表格去掉下拉箭头 */
+.feat-name-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+  padding-right: 4px;
+}
+
+/* 修正值输入框改用数值自带的正号，不再显示装饰性加号 */
+.ability-plus,
+.skill-correction-plus,
+.correction-plus,
+.equipment-shield-plus,
+.equipment-bonus-plus,
+.hp-growth-plus,
+.attribute-mod-plus {
+  display: none !important;
+}
+
+.ability-input-wrap.has-value input {
+  padding-left: 4px !important;
+}
+
+.skill-correction-cell.has-value input,
+.combat-correction-cell.has-value input,
+.equipment-bonus-cell.has-value input {
+  padding-left: 3px !important;
+}
+
+.equipment-shield-ac-cell .equipment-input {
+  padding-left: 4px !important;
+}
+
+.attribute-mod-wrap.has-value .attribute-mod-input {
+  padding-left: 2px !important;
+}

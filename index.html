@@ -244,6 +244,7 @@
             <button id="attribute-roll-button" type="button" class="attribute-action-button">掷骰（4d6 去最低）</button>
             <span id="attribute-roll-result">尚未掷骰</span>
           </div>
+          <div id="attribute-roll-history" class="attribute-roll-history" aria-live="polite" hidden></div>
           <table class="attribute-array-table attribute-distribution-table" aria-label="掷骰生成属性">
             <colgroup>
               <col class="attribute-name-col"><col class="attribute-score-col"><col class="attribute-gap-col">
@@ -1324,13 +1325,13 @@
         <div class="spell-summary">
           <div class="spell-summary-item spell-caster-item">
             <span id="spell-caster-label">施法者等级</span>
-            <output id="spell-caster-level">—</output>
+            <input id="spell-caster-level" class="spell-summary-value is-empty" type="text" inputmode="numeric" value="—" readonly aria-label="施法者等级">
           </div>
 
           <div class="spell-count-group spell-cantrip-group">
             <div class="spell-summary-item spell-count-item">
               <span id="spell-cantrip-label">可习得戏法数量</span>
-              <output id="spell-cantrip-count">—</output>
+              <input id="spell-cantrip-count" class="spell-summary-value is-empty" type="text" inputmode="numeric" value="—" readonly aria-label="可习得戏法数量">
             </div>
             <label class="spell-modifier">
               <span class="spell-modifier-label" data-tooltip="某些特性或专长，例如种族特性施法，魔法学徒专长等会允许你习得额外的戏法，在此作为戏法数量加值来添加。" tabindex="0">赠礼戏法</span>
@@ -1346,7 +1347,7 @@
           <div class="spell-count-group spell-prepared-group">
             <div class="spell-summary-item spell-count-item">
               <span>可准备法术数量</span>
-              <output id="spell-prepared-count">—</output>
+              <input id="spell-prepared-count" class="spell-summary-value is-empty" type="text" inputmode="numeric" value="—" readonly aria-label="可准备法术数量">
             </div>
             <label class="spell-modifier">
               <span class="spell-modifier-label" data-tooltip="某些特性或专长，例如种族特性施法，魔法学徒/妖精触碰专长等会允许你习得额外的法术，在此作为可准备法术数量加值来添加。此外，这些法术通常还会允许你在每次长休之间免费施展一次。" tabindex="0">赠礼法术</span>

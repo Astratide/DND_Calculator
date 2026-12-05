@@ -5747,9 +5747,10 @@ ${buildIframeZoomActions()}
       spellCasterLabel.textContent = classSelect.value === "魔契师"
         ? "契约魔法等级"
         : "施法者等级";
-      spellCasterLevel.textContent = casterLevel === null ? "—" : String(casterLevel);
-      spellCantripCount.textContent = cantripTotal === null ? "—" : String(cantripTotal);
-      spellPreparedCount.textContent = preparedTotal === null ? "—" : String(preparedTotal);
+      syncSpellSummaryEditability();
+      setSpellSummaryValue(spellCasterLevel, casterLevel);
+      setSpellSummaryValue(spellCantripCount, cantripTotal);
+      setSpellSummaryValue(spellPreparedCount, preparedTotal);
       spellMulticlassNote.hidden = !extraMulticlassHasSpellcasting();
 
       const slots = warlock ? [] : (spellSlotsByCasterLevel[casterLevel] || []);
@@ -7197,6 +7198,52 @@ ${buildIframeZoomActions()}
       );
     }
 
+    function formatSignedModifierInput(input) {
+      if (!input) return;
+      const raw = input.value.trim();
+      if (!/^[+-]?\d+$/.test(raw)) return;
+      const value = Number(raw);
+      const formatted = value > 0 ? `+${value}` : String(value);
+      if (input.value === formatted) return;
+      input.value = formatted;
+      if (document.activeElement === input && typeof input.setSelectionRange === "function") {
+        input.setSelectionRange(formatted.length, formatted.length);
+      }
+    }
+
+    function prepareSignedModifierInput(input) {
+      if (!input) return;
+      if (input.type === "number") {
+        input.type = "text";
+        input.setAttribute("inputmode", "numeric");
+      }
+      if (input.dataset.signedModifierReady === "1") {
+        formatSignedModifierInput(input);
+        return;
+      }
+      input.dataset.signedModifierReady = "1";
+      input.addEventListener("input", () => formatSignedModifierInput(input));
+      input.addEventListener("blur", () => formatSignedModifierInput(input));
+      input.addEventListener("change", () => formatSignedModifierInput(input));
+      formatSignedModifierInput(input);
+    }
+
+    function setupSignedModifierInputs() {
+      const selector = [
+        'input[id^="ability-"][id$="-background"]',
+        'input[id^="ability-"][id$="-growth"]',
+        'input[id^="save-"][id$="-correction"]',
+        ".skill-correction-input",
+        ".combat-correction-cell input",
+        "#equipment-shield-ac",
+        ".equipment-bonus-cell input",
+        "#combat-hp-growth"
+      ].join(", ");
+      for (const input of document.querySelectorAll(selector)) {
+        prepareSignedModifierInput(input);
+      }
+    }
+
     function alignPlusIndicators() {
       const groups = [
         [".ability-input-wrap", ".ability-plus", "input"],
@@ -8317,6 +8364,13 @@ ${buildIframeZoomActions()}
       for (const br of clone.querySelectorAll("br")) {
         br.replaceWith(document.createTextNode(lineBreakMarker));
       }
+      for (const item of clone.querySelectorAll("li")) {
+        item.before(document.createTextNode(lineBreakMarker));
+        item.after(document.createTextNode(lineBreakMarker));
+      }
+      for (const block of clone.querySelectorAll("p, div")) {
+        block.after(document.createTextNode(lineBreakMarker));
+      }
       const text = normalizeSpellbookText(clone.textContent || "")
         .replace(/\n/g, " ")
         .replace(/[ \t]+/g, " ")
@@ -8397,7 +8451,11 @@ ${buildIframeZoomActions()}
           range.setEnd(documentNode.body, documentNode.body.childNodes.length);
         }
         content.append(range.cloneContents());
-        applySpellbookLines(record, extraLines.concat(spellbookNodeLines(content)));
+        const sectionLines = extraLines.concat(spellbookNodeLines(content));
+        applySpellbookLines(
+          record,
+          reflowSpellSectionText(sectionLines.join("\n")).split("\n")
+        );
         records.push(record);
       }
 
@@ -8853,6 +8911,86 @@ ${buildIframeZoomActions()}
         .replace(/(持续时间[：:][^\n]*?\d)\s*\n\s*(?=(?:轮|分钟|小时|天))/g, "$1 ");
     }
 
+    function reflowSpellSectionText(text) {
+      const sourceLines = normalizeSpellbookText(text).split("\n");
+      const merged = [];
+      const metaPattern = /^(施法时间|施法距离|射程|法术成分|成分|持续时间|出处|来源|环阶|学派|职业)\s*[:：]/;
+
+      for (let index = 0; index < sourceLines.length; index += 1) {
+        let line = sourceLines[index].trimEnd();
+        if (!line) {
+          merged.push("");
+          continue;
+        }
+
+        if (/^(法术成分|成分)\s*[:：]/.test(line)) {
+          let balance = (line.match(/[（(]/g) || []).length -
+            (line.match(/[）)]/g) || []).length;
+          while (balance > 0 && index + 1 < sourceLines.length) {
+            index += 1;
+            const next = sourceLines[index].trim();
+            line += (/[A-Za-z0-9]$/.test(line) && /^[\u4e00-\u9fa5]/.test(next) ? " " : "") + next;
+            balance += (next.match(/[（(]/g) || []).length -
+              (next.match(/[）)]/g) || []).length;
+          }
+        } else if (/^(施法时间|施法距离|射程|持续时间)\s*[:：]/.test(line)) {
+          while (index + 1 < sourceLines.length) {
+            const next = sourceLines[index + 1].trim();
+            if (!next || metaPattern.test(next)) break;
+            const incomplete = /(?:\d|至多|[，,、（(])$/.test(line);
+            const continuation = /^(?:尺|分钟|小时|轮|天|动作|反应|附赠动作|至多|，|,)/.test(next);
+            if (!incomplete && !continuation) break;
+            index += 1;
+            line += (/[A-Za-z0-9]$/.test(line) && /^[\u4e00-\u9fa5]/.test(next) ? " " : "") + next;
+          }
+        }
+        merged.push(line.trim());
+      }
+
+      const looksLikeSpellListHeading = (line) => {
+        const text = line.trim();
+        return text.length <= 80 &&
+          /^[\u4e00-\u9fa5]{2,12}[A-Za-z]/.test(text);
+      };
+      const result = [];
+      let paragraph = "";
+      const flush = () => {
+        if (paragraph.trim()) result.push(paragraph.trim());
+        paragraph = "";
+      };
+
+      for (const line of merged) {
+        if (!line.trim()) {
+          flush();
+          result.push("");
+          continue;
+        }
+        if (metaPattern.test(line)) {
+          flush();
+          result.push(line);
+          continue;
+        }
+        if (!paragraph) {
+          paragraph = line;
+          continue;
+        }
+        if (/[。！？；]$/.test(paragraph)) {
+          if (looksLikeSpellListHeading(line)) {
+            flush();
+            paragraph = line;
+          } else {
+            paragraph += line;
+          }
+        } else if (/[A-Za-z0-9]$/.test(paragraph) && /^[A-Za-z0-9]/.test(line)) {
+          paragraph += ` ${line}`;
+        } else {
+          paragraph += line;
+        }
+      }
+      flush();
+      return result.join("\n");
+    }
+
     function extractSpellSection(content, group) {
       const lines = String(content || "").split(/\r?\n/);
       let start = -1;
@@ -8873,7 +9011,9 @@ ${buildIframeZoomActions()}
           break;
         }
       }
-      return normalizeSpellLookupText(lines.slice(start, end).join("\n").trim());
+      return reflowSpellSectionText(
+        normalizeSpellLookupText(lines.slice(start, end).join("\n").trim())
+      );
     }
 
     async function fetchSpellSearchJson(url) {
@@ -11572,6 +11712,40 @@ ${buildIframeZoomActions()}
       alignPlusIndicators();
     }
 
+    let spellSummaryWasEditable = false;
+
+    function hasCustomClassLevel() {
+      if (classSelect.value === CUSTOM_VALUE && (getLevel(levelInput) ?? 0) > 0) return true;
+      if (multiClassSelect.value === CUSTOM_VALUE && (getLevel(multiLevelInput) ?? 0) > 0) return true;
+      return getExtraMultiEntries().some((entry) =>
+        entry.classSelect.value === CUSTOM_VALUE && (getLevel(entry.levelInput) ?? 0) > 0
+      );
+    }
+
+    function syncSpellSummaryEditability() {
+      const editable = hasCustomClassLevel();
+      const fields = [spellCasterLevel, spellCantripCount, spellPreparedCount];
+      for (const field of fields) {
+        if (!field) continue;
+        field.readOnly = !editable;
+        field.classList.toggle("is-editable", editable);
+        if (!editable || !spellSummaryWasEditable) delete field.dataset.manual;
+      }
+      spellSummaryWasEditable = editable;
+    }
+
+    function setSpellSummaryValue(field, value) {
+      if (!field) return;
+      if (field.tagName === "INPUT" && field.dataset.manual === "1") return;
+      const text = value === null || value === undefined ? "—" : String(value);
+      if (field.tagName === "INPUT") {
+        field.value = text;
+        field.classList.toggle("is-empty", text === "—");
+      } else {
+        field.textContent = text;
+      }
+    }
+
     function updateSpellcastingSummary() {
       const abilityOutput = document.getElementById("spellcasting-summary-ability");
       const dcOutput = document.getElementById("spellcasting-summary-dc");
@@ -11857,7 +12031,7 @@ ${buildIframeZoomActions()}
       for (const row of equipmentWeaponBody.querySelectorAll("tr")) {
         const select = row.querySelector(".equipment-weapon-name-select");
         const custom = row.querySelector(".weapon-custom-name");
-        const name = select?.value === CUSTOM_VALUE
+        const name = select?.value === CUSTOM_VALUE || select?.value === "自定义"
           ? custom?.value.trim()
           : select?.value.trim();
         if (!name) continue;
@@ -14255,6 +14429,12 @@ ${buildIframeZoomActions()}
       }
     }
 
+    for (const field of [spellCasterLevel, spellCantripCount, spellPreparedCount]) {
+      field?.addEventListener("input", () => {
+        if (!field.readOnly) field.dataset.manual = "1";
+      });
+    }
+
     for (const select of document.querySelectorAll(".equipment-weapon-name-select")) {
       ensureWeaponOtherGroup(select);
     }
@@ -14262,6 +14442,7 @@ ${buildIframeZoomActions()}
       ensureWeaponMasteryOptions(select);
     }
     wrapInlinePlusFields();
+    setupSignedModifierInputs();
     setupRohExtension();
     setupContentResponsiveLayout();
     populateArmorNames();
