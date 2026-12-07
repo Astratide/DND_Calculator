@@ -4034,6 +4034,12 @@ ${description}${identityHtml}`;
       "奥法武斗家(AU)"
     ];
 
+    const rohCombatStyleNames = [
+      "剑术(ROH)", "重武战斗(ROH)", "强弓战斗(ROH)", "残暴对决(ROH)",
+      "孤剑对决(ROH)", "短兵对决(ROH)", "横扫战斗(ROH)", "抵近射击(ROH)",
+      "狙击战术(ROH)", "自动射击(ROH)"
+    ];
+
     const combatStyleDescriptionData = {
       "箭术": `战斗风格专长（先决：战斗风格特性）
 你使用远程武器进行的攻击检定获得+2加值。`,
@@ -4064,7 +4070,27 @@ ${description}${identityHtml}`;
       "奥法武斗家": `战斗风格专长（先决：战斗风格特性）
 你获得以下增益。
 你习得两道你选择的法师戏法。推荐选择<span class="custom-spell">法师之手 Mage Hand</span>和<span class="custom-spell">冷冻射线 Ray of Frost</span>。你施展这些法术的施法属性是智力、感知或魅力（在你选取此专长时选择）。
-每当你获得等级时，你可以将其中一道戏法替换为另一道法师戏法。`
+每当你获得等级时，你可以将其中一道戏法替换为另一道法师戏法。`,
+      "剑术(ROH)": `战斗风格专长（先决：战斗风格特性）
+你使用近战武器进行的攻击检定获得+2加值。`,
+      "重武战斗(ROH)": `战斗风格专长（先决：战斗风格特性，与巨武器战斗互斥）
+当你用双手持握的一把近战武器发动了一次攻击并为其进行伤害掷骰时，若该武器具有双手或多用词条，那么你在这次攻击中每掷出两枚伤害骰子，就可以额外造成1点与武器相同类型的伤害（至少+1）。`,
+      "强弓战斗(ROH)": `战斗风格专长（先决：战斗风格特性，短弓或长弓熟练）
+最强大的弓手往往是那些力量卓绝的勇士。你使用敏捷属性以短弓或长弓发动的攻击，可以在伤害掷骰上加上你的力量调整值（至少+1），前提是原本未加入。`,
+      "残暴对决(ROH)": `战斗风格专长（先决：战斗风格特性）
+每回合仅一次，你单手使用重型近战武器发动的攻击，在伤害掷骰上获得+2d6加值。这么做时你的另一只手不能持握任何东西。此战斗风格与对决互斥。`,
+      "孤剑对决(ROH)": `战斗风格专长（先决：战斗风格特性）
+你单手使用具有多用或灵巧词条的武器发动的攻击，在伤害掷骰上可以加入你的熟练加值。这把武器不能具有轻型或重型属性，且这么做时你的另一只手不能持握任何东西。此战斗风格与对决互斥。`,
+      "短兵对决(ROH)": `战斗风格专长（先决：战斗风格特性）
+你使用一把轻型近战武器进行的攻击可以额外造成1d6点武器伤害。但你这么做的回合，你不能曾使用其轻型词条以发动额外攻击，且直到回合结束都不能这么做。此战斗风格与对决互斥。`,
+      "横扫战斗(ROH)": `战斗风格专长（先决：战斗风格特性）
+当你因使用具有横扫或散射精通词条的武器而得以发动追加攻击时，你可以在那次攻击的伤害中加入属性调整值，即便这把武器是原本伤害不加入属性调整值的铳械。此外，这次额外攻击会被视为攻击动作的一部分。`,
+      "抵近射击(ROH)": `战斗风格专长（先决：战斗风格特性）
+距离敌方生物5尺以内不会使得你的远程武器攻击检定具有劣势。如果敌人主动脱离你的5尺范围内时，你可以使用远程武器对其发动借机攻击。`,
+      "狙击战术(ROH)": `战斗风格专长（先决：战斗风格特性）
+你持握远程武器时，如果你处于倒地状态，你用其进行的远程攻击检定获得+2加值，此加值不与箭术叠加。在倒地状态下，你用远程武器进行的攻击检定上不因此承受劣势。当你倒地时，你可以调整姿势并仅以5尺移动力起立。`,
+      "自动射击(ROH)": `战斗风格专长（先决：战斗风格特性）
+当你发动由自动精通所提供的额外的攻击时，你可以将本次攻击视作攻击动作的一部分，而非使用附赠动作。而你每一回合仍然只能进行一次由自动精通所提供的额外的攻击。`
     };
 
     function populateCombatStyleSelect(select) {
@@ -4083,6 +4109,30 @@ ${description}${identityHtml}`;
         option.value = name;
         option.textContent = name;
         select.appendChild(option);
+      }
+
+      if (rohExtensionActive) {
+        const group = document.createElement("option");
+        group.textContent = "—ROH战斗风格—";
+        group.disabled = true;
+        select.appendChild(group);
+        for (const name of rohCombatStyleNames) {
+          const option = document.createElement("option");
+          option.value = name;
+          option.textContent = name;
+          select.appendChild(option);
+        }
+      }
+    }
+
+    function refreshCombatStyleSelects() {
+      for (const select of document.querySelectorAll(".combat-style-select")) {
+        const previous = select.value;
+        select.replaceChildren();
+        populateCombatStyleSelect(select);
+        if ([...select.options].some((option) => option.value === previous && !option.disabled)) {
+          select.value = previous;
+        }
       }
     }
 
@@ -5192,17 +5242,26 @@ ${description}${identityHtml}`;
       20: [4, 3, 3, 3, 3, 2, 2, 1, 1]
     };
 
+    const thirdCasterSubclasses = {
+      "战士": ["奥法骑士"],
+      "游荡者": ["诡术师"],
+      "武僧": ["秘术武者"],
+      "近卫": ["术战者"],
+      "先锋": ["执旗手"],
+      "重装": ["驭法铁卫", "守护者"]
+    };
+
+    function isThirdCasterSubclass(className, subclass) {
+      const allowed = thirdCasterSubclasses[className];
+      return Array.isArray(allowed) ? allowed.includes(subclass) : false;
+    }
+
     function getCasterLevel() {
       const fullCasters = new Set([
         "吟游诗人", "牧师", "德鲁伊", "术士", "法师",
         "术师", "辅助", "医疗"
       ]);
       const halfCasters = new Set(["圣武士", "游侠", "奇械师", "特种"]);
-      const thirdCasterSubclasses = {
-        "战士": "奥法骑士",
-        "游荡者": "诡术师",
-        "武僧": "秘术武者"
-      };
       const classes = [
         { name: classSelect.value, level: getLevel(levelInput), subclass: currentMainSubclass() },
         ...getExtraMultiEntries().map((entry) => ({
@@ -5220,7 +5279,7 @@ ${description}${identityHtml}`;
           total += entry.level;
         } else if (halfCasters.has(entry.name)) {
           total += Math.ceil(entry.level / 2);
-        } else if (thirdCasterSubclasses[entry.name] === entry.subclass) {
+        } else if (isThirdCasterSubclass(entry.name, entry.subclass)) {
           total += Math.ceil(entry.level / 3);
         }
       }
@@ -5234,17 +5293,11 @@ ${description}${identityHtml}`;
         "圣武士", "游侠", "奇械师", "魔契师",
         "术师", "辅助", "医疗", "特种"
       ]);
-      const thirdCasterSubclasses = {
-        "战士": "奥法骑士",
-        "游荡者": "诡术师",
-        "武僧": "秘术武者"
-      };
-
       return getExtraMultiEntries().some((entry) => {
         const name = entry.classSelect.value;
         if (!name) return false;
         if (spellcastingClasses.has(name)) return true;
-        return thirdCasterSubclasses[name] === entry.subclassSelect.value;
+        return isThirdCasterSubclass(name, entry.subclassSelect.value);
       });
     }
 
@@ -5261,13 +5314,8 @@ ${description}${identityHtml}`;
       if (["术士", "德鲁伊", "吟游诗人"].includes(className)) return preparedSpellCounts.full[index];
       if (["游侠", "圣武士", "奇械师"].includes(className)) return preparedSpellCounts.half[index];
 
-      const thirdCasterSubclass = {
-        "战士": "奥法骑士",
-        "游荡者": "诡术师",
-        "武僧": "秘术武者"
-      };
-      if (thirdCasterSubclass[className] === currentMainSubclass()) {
-        const casterLevel = Math.floor(level / 3);
+      if (isThirdCasterSubclass(className, currentMainSubclass())) {
+        const casterLevel = Math.ceil(level / 3);
         if (casterLevel < 1) return null;
         return preparedSpellCounts.wizard[Math.min(20, casterLevel) - 1];
       }
@@ -5293,13 +5341,7 @@ ${description}${identityHtml}`;
         return cantripSpellCounts.druidBard[index];
       }
 
-      const thirdCasterSubclass = {
-        "战士": "奥法骑士",
-        "游荡者": "诡术师",
-        "武僧": "秘术武者"
-      };
-
-      if (thirdCasterSubclass[className] === currentMainSubclass()) {
+      if (isThirdCasterSubclass(className, currentMainSubclass())) {
         return level >= 11 ? 3 : 2;
       }
 
@@ -5353,13 +5395,8 @@ ${description}${identityHtml}`;
         "圣武士", "游侠", "奇械师", "魔契师",
         "术师", "辅助", "医疗", "特种"
       ]);
-      const thirdCasterSubclasses = {
-        "战士": "奥法骑士",
-        "游荡者": "诡术师",
-        "武僧": "秘术武者"
-      };
       return spellcastingClasses.has(name) ||
-        thirdCasterSubclasses[name] === subclass;
+        isThirdCasterSubclass(name, subclass);
     }
 
     function getSpellMainClassChoices() {
@@ -5482,10 +5519,10 @@ ${description}${identityHtml}`;
       "通用专长": {
         official: [
           { label: "核心书", source: "玩家手册", url: "https://5echm.kagangtuya.top/topics/玩家手册2024/专长/通用专长.htm" },
-          { label: "费伦英雄", source: "费伦英雄", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/费伦英雄/第一章/专长/通用专长.htm" },
+          { label: "费伦英雄", source: "被遗忘的国度：费伦英雄", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/费伦英雄/第一章/专长/通用专长.htm" },
           { label: "启封奥秘", source: "启封奥秘", url: "https://5echm.kagangtuya.top/topics/启封奥秘/第一章/专长/通用专长.htm" },
-          { label: "阿斯代伦", source: "阿斯代伦", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/阿斯代伦/通用专长.htm" },
-          { label: "洛温初光", source: "洛温初光", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/洛温初光/专长.htm" },
+          { label: "阿斯代伦", source: "阿斯代伦的饥渴之书", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/阿斯代伦/通用专长.htm" },
+          { label: "洛温初光", source: "洛温：初光", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/洛温初光/专长.htm" },
           { label: "艾伯伦龙纹", source: "艾伯伦：奇械锻炉", url: "https://5echm.kagangtuya.top/topics/艾伯伦：奇械锻炉/第二章/通用专长.htm" },
           { label: "种族专长(旧)", source: "珊娜萨的万事指南", url: "https://5echm.kagangtuya.top/topics/珊娜萨的万事指南/角色选项/种族专长.html" },
           { label: "塔莎专长(旧)", source: "塔莎的万事坩埚", url: "https://5echm.kagangtuya.top/topics/塔莎的万事坩埚/玩家选项/专长.html" },
@@ -5510,9 +5547,9 @@ ${description}${identityHtml}`;
       "传奇恩惠专长": {
         official: [
           { label: "核心书", source: "玩家手册", url: "https://5echm.kagangtuya.top/topics/玩家手册2024/专长/传奇恩惠专长.htm" },
-          { label: "费伦英雄", source: "费伦英雄", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/费伦英雄/第一章/专长/传奇恩惠.htm" },
+          { label: "费伦英雄", source: "被遗忘的国度：费伦英雄", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/费伦英雄/第一章/专长/传奇恩惠.htm" },
           { label: "启封奥秘", source: "启封奥秘", url: "https://5echm.kagangtuya.top/topics/启封奥秘/第一章/专长/传奇恩惠专长.htm" },
-          { label: "阿斯代伦", source: "阿斯代伦", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/阿斯代伦/传奇恩惠专长.htm" },
+          { label: "阿斯代伦", source: "阿斯代伦的饥渴之书", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/阿斯代伦/传奇恩惠专长.htm" },
           { label: "艾伯伦龙纹", source: "艾伯伦：奇械锻炉", url: "https://5echm.kagangtuya.top/topics/艾伯伦：奇械锻炉/第二章/传奇恩惠.htm" },
           { label: "反派UA", source: "反派UA", url: "https://5echm.kagangtuya.top/topics/其他/新UA/反派三期/传奇恩惠.htm" }
         ],
@@ -12246,6 +12283,79 @@ ${buildIframeZoomActions()}
       tooltipTarget = null;
     }
 
+    function buildHpFormulaTooltip() {
+      const mainLevel = getLevel(levelInput) ?? 0;
+      const mainDie = getClassHitDie(classSelect);
+      const mainName = classSelect.value === CUSTOM_VALUE
+        ? (customClassInput.value.trim() || "自定义职业")
+        : (classSelect.value || "职业");
+      const entries = [];
+      let firstLevel = true;
+
+      if (mainLevel > 0 && mainDie > 0) {
+        for (let index = 0; index < mainLevel; index += 1) {
+          entries.push({ die: mainDie, first: firstLevel, name: mainName });
+          firstLevel = false;
+        }
+      }
+      for (const entry of getExtraMultiEntries()) {
+        const level = entry.classSelect.value ? (getLevel(entry.levelInput) ?? 0) : 0;
+        const die = getClassHitDie(entry.classSelect);
+        const name = entry.classSelect.value === CUSTOM_VALUE
+          ? "自定义职业"
+          : (entry.classSelect.value || "职业");
+        if (level <= 0 || die <= 0) continue;
+        for (let index = 0; index < level; index += 1) {
+          entries.push({ die, first: firstLevel, name });
+          firstLevel = false;
+        }
+      }
+
+      const title = `<span class="reference-title">计算你的生命值</span>`;
+      if (!entries.length) {
+        return `${title}<p>请先选择职业并填写等级，才能计算默认生命值。</p>`;
+      }
+
+      const conMod = getModifierValue("con") ?? 0;
+      const conTerm = conMod < 0 ? ` - ${Math.abs(conMod)}` : ` + ${conMod}`;
+      const rawGrowth = parseFloat(combatHpGrowth.value.trim());
+      const growth = Number.isFinite(rawGrowth) ? Math.trunc(rawGrowth) : 0;
+      const growthTerm = growth < 0
+        ? ` - ${Math.abs(growth)}`
+        : growth > 0 ? ` + ${growth}` : "";
+      const growthNote = growth !== 0
+        ? `<p>额外生命值成长 ${growth > 0 ? `+${growth}` : growth} 会应用于每一级。</p>`
+        : "";
+      const lines = [];
+      let running = 0;
+
+      entries.forEach((entry, index) => {
+        const level = index + 1;
+        const base = entry.first ? entry.die : Math.floor(entry.die / 2) + 1;
+        const gain = base + conMod + growth;
+        const dieText = `d${entry.die}[${base}]${conTerm}${growthTerm}`;
+        const name = escapePlainText(entry.name);
+        if (level === 1) {
+          running = gain;
+          lines.push(
+            `<p><b>1级生命值：</b>${name}生命骰取满 + 体质调整值${growth !== 0 ? " + 额外生命值成长" : ""} = [ ${dieText} = ${gain} ] = ${running}</p>`
+          );
+        } else {
+          const previous = running;
+          running += gain;
+          lines.push(
+            `<p><b>${level}级生命值提升：</b>${name}生命骰期望向上取整 + 体质调整值${growth !== 0 ? " + 额外生命值成长" : ""} = ${previous} + [ ${dieText} = ${gain} ] = ${running}</p>`
+          );
+        }
+      });
+
+      return `${title}
+<p>当前职业：${escapePlainText(mainName)}（生命骰 d${mainDie || entries[0].die}），体质调整值 ${formatModifier(conMod)}。</p>
+${growthNote}
+${lines.join("\n")}
+<p><b>默认生命值：</b>${running}</p>`;
+    }
+
     const referenceTooltipContents = {
       hometown: `<span class="reference-title">费伦故乡信息 Homelands of Faerûn</span>${window.__DND_HOMETOWN_LORE__ || "<p>故乡资料未加载。</p>"}`,
       "skill-proficiency": `<span class="reference-title">技能熟练 Skill Proficiency</span>
@@ -12748,7 +12858,9 @@ ${buildIframeZoomActions()}
             ? buildClassFeatureLookupTooltip(target)
             : key === "feat-lookup"
               ? buildFeatLookupTooltip()
-              : referenceTooltipContents[key];
+              : key === "hp-formula"
+                ? buildHpFormulaTooltip()
+                : referenceTooltipContents[key];
       if (!content) return;
 
       if (referenceTooltipHideTimer !== null) {
@@ -13724,6 +13836,7 @@ ${buildIframeZoomActions()}
       rohExtensionActive = false;
       updateRohSpellcastingVisibility();
       updateRohSpellbookButtons();
+      refreshCombatStyleSelects();
       rohClassNames.length = 0;
       for (const race of Object.keys(rohRaceSubraces)) {
         delete subraceMap[race];
@@ -13895,6 +14008,7 @@ ${buildIframeZoomActions()}
       rohExtensionActive = true;
       updateRohSpellcastingVisibility();
       updateRohSpellbookButtons();
+      refreshCombatStyleSelects();
       for (const [className, entry] of Object.entries(data.classes)) {
         if (!rohClassNames.includes(className)) rohClassNames.push(className);
         if (!classNames.includes(className)) classNames.push(className);

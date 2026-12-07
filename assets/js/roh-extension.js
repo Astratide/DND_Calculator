@@ -24,7 +24,8 @@
         ["尖兵", "Pioneer", "先锋/尖兵.html"],
         ["情报官", "Agent", "先锋/情报官.html"],
         ["战术家", "Tactician", "先锋/战术家.html"],
-        ["执旗手", "Standard Bearer", "先锋/执旗手.html"]
+        ["执旗手", "Standard Bearer", "先锋/执旗手.html"],
+        ["策士", "Strategist", "先锋/策士.html"]
       ]),
       "近卫": classEntry("近卫", "Guard", "近卫.html", [
         ["强攻手", "Centurion", "近卫/强攻手.html"],
@@ -39,7 +40,8 @@
         ["收割者", "Reaper", "近卫/收割者.html"],
         ["解放者", "Liberator", "近卫/解放者.html"],
         ["斗士", "Fighter", "近卫/斗士.html"],
-        ["佣兵", "Mercenary", "近卫/佣兵.html"]
+        ["佣兵", "Mercenary", "近卫/佣兵.html"],
+        ["本源近卫", "Primal Guard", "近卫/本源近卫.html"]
       ]),
       "重装": classEntry("重装", "Defender", "重装.html", [
         ["铁卫", "Protecter", "重装/铁卫.html"],
@@ -48,7 +50,8 @@
         ["守护者", "Guardian", "重装/守护者.html"],
         ["不屈者", "Juggernaut", "重装/不屈者.html"],
         ["决战者", "Duelist", "重装/决战者.html"],
-        ["要塞", "Fortress", "重装/要塞.html"]
+        ["要塞", "Fortress", "重装/要塞.html"],
+        ["本源铁卫", "Primal Protector", "重装/本源铁卫.html"]
       ]),
       "狙击": classEntry("狙击", "Sniper", "狙击.html", [
         ["速射手", "Marksman", "狙击/速射手.html"],
@@ -87,7 +90,8 @@
         ["链愈师", "Chain", "医疗/链愈师.html"],
         ["疗养师", "Therapist", "医疗/疗养师.html", true],
         ["咒愈师", "Incantation", "医疗/咒愈师.html"],
-        ["行医", "Wandering", "医疗/行医.html", true]
+        ["行医", "Wandering", "医疗/行医.html", true],
+        ["守望者", "Watchman", "医疗/守望者.html"]
       ]),
       "特种": classEntry("特种", "Specialist", "特种.html", [
         ["处决者", "Executor", "特种/处决者.html"],
@@ -98,7 +102,8 @@
         ["傀儡师", "Dollkeeper", "特种/傀儡师.html"],
         ["陷阱师", "Trapmaster", "特种/陷阱师.html"],
         ["行商", "Merchant", "特种/行商.html"],
-        ["怪杰", "Geek", "特种/怪杰.html"]
+        ["怪杰", "Geek", "特种/怪杰.html"],
+        ["巡空者", "Skyranger", "特种/巡空者.html"]
       ])
     },
     races: [
