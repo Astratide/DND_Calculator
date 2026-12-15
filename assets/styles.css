@@ -8342,6 +8342,8 @@ html[data-theme="dark"] .roh-combat-extra-table select.is-empty {
 /* ROH 施法块按扩展显示 */
 #spell-mastery-head[hidden],
 #spell-mastery-cell[hidden],
+#spell-psionic-head[hidden],
+#spell-psionic-cell[hidden],
 #spell-table-summary[hidden] {
   display: none !important;
 }
@@ -8605,4 +8607,300 @@ html[data-theme="dark"] .panel .hp-formula-help:hover {
 
 @media print {
   .hp-formula-help { display: none !important; }
+}
+
+/* 更多设置右上角的不全书速查 */
+.settings-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings-panel-header .settings-panel-title {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+/* 顶部导入 / 导出下拉菜单 */
+.builder-toolbar-dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.builder-toolbar-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 4px;
+  color: #111;
+  background: #fff;
+  border: 1px solid #999;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.builder-toolbar-menu[hidden] {
+  display: none;
+}
+
+.builder-toolbar-menu > .builder-toolbar-button,
+.builder-toolbar-menu .builder-png-wrap > .builder-toolbar-button {
+  display: block;
+  width: 100%;
+  padding: 6px 9px;
+  color: #222;
+  background: transparent;
+  border: 0;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  font-size: 0.76rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.builder-toolbar-menu > .builder-toolbar-button:hover,
+.builder-toolbar-menu .builder-png-wrap > .builder-toolbar-button:hover {
+  background: #f0e8e8;
+}
+
+.builder-toolbar-menu .builder-png-wrap {
+  display: flex;
+  width: 100%;
+}
+
+/* 存档管理悬浮面板 */
+.save-manager-panel {
+  position: fixed;
+  z-index: 1200;
+  width: min(420px, calc(100vw - 20px));
+  max-height: min(70vh, 620px);
+  overflow: auto;
+  padding: 12px;
+  color: #222;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 0;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+}
+
+.save-manager-panel[hidden] {
+  display: none;
+}
+
+.save-manager-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.save-manager-title {
+  color: #111;
+  font-size: 1.12rem;
+  font-weight: bold;
+}
+
+.save-manager-close {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: #333;
+  background: transparent;
+  border: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.save-manager-close:hover {
+  color: #800000;
+}
+
+.save-manager-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.save-manager-empty {
+  padding: 18px 8px;
+  color: #777;
+  font-size: 0.82rem;
+  text-align: center;
+  border: 1px dashed #ccc;
+}
+
+.save-manager-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  background: #f3f3f3;
+  border: 1px solid #d0d0d0;
+}
+
+.save-manager-row.is-current {
+  background: #ececec;
+}
+
+.save-manager-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.save-manager-main:hover .save-manager-name {
+  color: #800000;
+}
+
+.save-manager-name-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.save-manager-name {
+  overflow: hidden;
+  color: #111;
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.save-manager-current-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  color: #fff;
+  background: #222;
+  font-size: 0.68rem;
+  font-weight: bold;
+}
+
+.save-manager-time {
+  margin-top: 3px;
+  color: #999;
+  font-size: 0.76rem;
+}
+
+.save-manager-row-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.save-manager-row-actions button {
+  padding: 0;
+  color: #aaa;
+  background: transparent;
+  border: 0;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.save-manager-row-actions button:hover {
+  color: #800000;
+}
+
+.save-manager-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.save-manager-action-button {
+  min-height: 46px;
+  padding: 7px 10px;
+  color: #999;
+  background: #fff;
+  border: 1px dashed #bbb;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.save-manager-action-button:hover {
+  color: #800000;
+  border-color: #800000;
+}
+
+.save-manager-status {
+  margin: 8px 0 0;
+  color: #800000;
+  font-size: 0.74rem;
+}
+
+.save-manager-status[hidden] {
+  display: none;
+}
+
+@media screen {
+  html[data-theme="dark"] .builder-toolbar-menu,
+  html[data-theme="dark"] .save-manager-panel {
+    color: #e6e6e6;
+    background: #1f1f1f;
+    border-color: #666;
+  }
+
+  html[data-theme="dark"] .builder-toolbar-menu > .builder-toolbar-button,
+  html[data-theme="dark"] .builder-toolbar-menu .builder-png-wrap > .builder-toolbar-button {
+    color: #e6e6e6;
+  }
+
+  html[data-theme="dark"] .builder-toolbar-menu > .builder-toolbar-button:hover,
+  html[data-theme="dark"] .builder-toolbar-menu .builder-png-wrap > .builder-toolbar-button:hover {
+    background: #3a2a2a;
+  }
+
+  html[data-theme="dark"] .save-manager-row {
+    background: #2a2a2a;
+    border-color: #555;
+  }
+
+  html[data-theme="dark"] .save-manager-name,
+  html[data-theme="dark"] .save-manager-title {
+    color: #eee;
+  }
+
+  html[data-theme="dark"] .save-manager-close {
+    color: #ddd;
+  }
+
+  html[data-theme="dark"] .save-manager-action-button {
+    color: #aaa;
+    background: #252525;
+    border-color: #666;
+  }
+}
+
+/* 顶部联系信息与自动保存状态*/
+.builder-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1em;
+}
+
+.builder-contact-text {
+  color: grey;
+  font-size: 75%;
+}
+
+.builder-contact-row .builder-save-status {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+@media (max-width: 620px) {
+  .builder-contact-row {
+    flex-wrap: wrap;
+  }
 }

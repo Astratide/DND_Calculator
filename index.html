@@ -48,7 +48,10 @@
   </header>
 
   <div id="settings-panel" class="settings-panel" role="dialog" aria-label="更多设置" hidden>
-    <div class="settings-panel-title">更多设置</div>
+    <div class="settings-panel-header">
+      <div class="settings-panel-title">更多设置</div>
+      <button id="settings-quanshu-lookup" class="special-ability-lookup reference-tooltip-trigger reference-click-help" type="button" data-reference-tooltip="class-lookup" data-lookup-title="不全书速查" data-lookup-source="5e不全书" data-lookup-url="https://5echm.kagangtuya.top/">不全书速查</button>
+    </div>
     <label class="settings-field">
       <span>私设扩展</span>
       <select id="builder-extension-select" aria-label="私设扩展">
@@ -294,26 +297,41 @@
     <section id="panel-builder" role="tabpanel" aria-labelledby="tab-builder" tabindex="0" hidden>
       <div class="panel">
         <h2 class="panel-title">角色卡构筑 Character Builder</h2>
-        <span style="color:grey; font-size: 75%;margin-bottom: 1em; display: block;">联系作者或反馈建议：语文科 (1831921192)</span>
+        <div class="builder-contact-row">
+          <span class="builder-contact-text">联系作者或反馈建议：语文科 (1831921192)</span>
+          <span id="builder-save-status" class="builder-save-status" aria-live="polite">自动保存已启用</span>
+        </div>
 
         <div class="builder-toolbar">
           <div class="builder-toolbar-actions">
             <button id="builder-clear-data" class="builder-toolbar-button" type="button">清空数据</button>
-            <button id="builder-export-json" class="builder-toolbar-button" type="button">导出 JSON</button>
-            <button id="builder-import-json" class="builder-toolbar-button" type="button">导入 JSON</button>
-            <button id="builder-export-pdf" class="builder-toolbar-button" type="button">导出 PDF / 打印</button>
-            <div class="builder-png-wrap">
-              <button id="builder-export-png" class="builder-toolbar-button" type="button" aria-haspopup="menu" aria-expanded="false">导出 PNG</button>
-              <div id="builder-png-menu" class="builder-png-menu" role="menu" hidden>
-                <button type="button" role="menuitem" data-png-card="info">导出角色信息 PNG</button>
-                <button type="button" role="menuitem" data-png-card="class">导出职业信息 PNG</button>
-                <button type="button" role="menuitem" data-png-card="spell-backpack">导出法术/背包 PNG</button>
+            <div class="builder-toolbar-dropdown">
+              <button id="builder-import-export-toggle" class="builder-toolbar-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="builder-import-export-menu">导入 / 导出</button>
+              <div id="builder-import-export-menu" class="builder-toolbar-menu" role="menu" hidden>
+                <div class="builder-png-wrap builder-json-wrap">
+                  <button id="builder-export-json" class="builder-toolbar-button" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false">导出 JSON</button>
+                  <div id="builder-json-export-menu" class="builder-png-menu" role="menu" hidden>
+                    <button id="builder-export-character-json" type="button" role="menuitem">导出角色存档[JSON]</button>
+                    <button id="builder-export-owlbear-json" type="button" role="menuitem">导出至枭熊[Owlbear JSON]</button>
+                    <button id="builder-export-fvtt-json" type="button" role="menuitem">导出至FVTT [Foundary VTT JSON]</button>
+                  </div>
+                </div>
+                <button id="builder-import-json" class="builder-toolbar-button" type="button" role="menuitem">导入 JSON</button>
+                <button id="builder-export-pdf" class="builder-toolbar-button" type="button" role="menuitem">导出 PDF / 打印</button>
+                <div class="builder-png-wrap">
+                  <button id="builder-export-png" class="builder-toolbar-button" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false">导出 PNG</button>
+                  <div id="builder-png-menu" class="builder-png-menu" role="menu" hidden>
+                    <button type="button" role="menuitem" data-png-card="info">导出角色信息 PNG</button>
+                    <button type="button" role="menuitem" data-png-card="class">导出职业信息 PNG</button>
+                    <button type="button" role="menuitem" data-png-card="spell-backpack">导出法术/背包 PNG</button>
+                  </div>
+                </div>
+                <button id="builder-export-html" class="builder-toolbar-button" type="button" role="menuitem">导出离线 HTML</button>
+                <input id="builder-import-file" type="file" accept=".json,application/json" hidden>
               </div>
             </div>
-            <button id="builder-export-html" class="builder-toolbar-button" type="button">导出离线 HTML</button>
-            <input id="builder-import-file" type="file" accept=".json,application/json" hidden>
+            <button id="builder-save-manager-toggle" class="builder-toolbar-button" type="button" aria-controls="save-manager-panel" aria-expanded="false">存档管理</button>
           </div>
-          <span id="builder-save-status" class="builder-save-status" aria-live="polite">自动保存已启用</span>
         </div>
 
         <h3 class="builder-section-title">角色信息 Character Info</h3>
@@ -1033,6 +1051,7 @@
             <div class="special-ability-lookups">
               <button class="special-ability-lookup reference-tooltip-trigger reference-click-help" type="button" data-reference-tooltip="class-lookup" data-lookup-title="魔能祈唤速查" data-lookup-source="玩家手册2024" data-lookup-url="https://5echm.kagangtuya.top/topics/玩家手册2024/角色职业/魔契师/魔能祈唤选项.htm">魔能祈唤速查</button>
               <button class="special-ability-lookup reference-tooltip-trigger reference-click-help" type="button" data-reference-tooltip="class-lookup" data-lookup-title="超魔法速查" data-lookup-source="玩家手册2024" data-lookup-url="https://5echm.kagangtuya.top/topics/玩家手册2024/角色职业/术士/超魔法选项.htm">超魔法速查</button>
+              <button id="psion-talent-lookup" class="special-ability-lookup reference-tooltip-trigger reference-click-help" type="button" data-reference-tooltip="class-lookup" data-lookup-title="灵能才赋速查" data-lookup-source="灵能UA" data-lookup-url="https://5echm.kagangtuya.top/topics/其他/新UA/灵能二期/灵能才赋选项.htm" hidden>灵能才赋速查</button>
             </div>
           </div>
         </div>
@@ -1309,6 +1328,7 @@
             <tr>
               <th id="spell-mastery-head" scope="col" hidden>精通伤害</th>
               <th scope="col">施法属性</th>
+              <th id="spell-psionic-head" scope="col" hidden>灵能骰</th>
               <th scope="col">法术豁免DC</th>
               <th scope="col">法术攻击加值</th>
             </tr>
@@ -1317,6 +1337,7 @@
             <tr>
               <td id="spell-mastery-cell" class="spellcasting-stat-value is-ability" hidden><output id="spellcasting-summary-mastery" class="is-empty">—</output></td>
               <td class="spellcasting-stat-value is-ability"><output id="spellcasting-summary-ability" class="is-empty">—</output></td>
+              <td id="spell-psionic-cell" class="spellcasting-stat-value is-ability" hidden><output id="spellcasting-summary-psionic" class="is-empty">—</output></td>
               <td class="spellcasting-stat-value"><output id="spellcasting-summary-dc" class="is-empty">—</output></td>
               <td class="spellcasting-stat-value"><output id="spellcasting-summary-attack" class="is-empty">—</output></td>
             </tr>
@@ -1608,6 +1629,20 @@
     </section>
 
   </main>
+
+  <div id="save-manager-panel" class="save-manager-panel" role="dialog" aria-label="存档管理" hidden>
+    <div class="save-manager-head">
+      <span class="save-manager-title">存档管理</span>
+      <button id="save-manager-close" class="save-manager-close" type="button" aria-label="关闭存档管理" title="关闭">×</button>
+    </div>
+    <div id="save-manager-list" class="save-manager-list"></div>
+    <div class="save-manager-actions">
+      <button id="save-manager-new" class="save-manager-action-button" type="button">＋ 新建角色</button>
+      <button id="save-manager-import" class="save-manager-action-button" type="button">从本地导入</button>
+    </div>
+    <p id="save-manager-status" class="save-manager-status" role="status" hidden></p>
+    <input id="save-manager-import-file" type="file" accept=".json,.html,text/html,application/json" hidden>
+  </div>
 
   <script src="assets/js/offline-template.js"></script>
   <script src="assets/js/dice-core.js"></script>

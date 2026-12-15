@@ -146,12 +146,29 @@
     const spellCantripLabel = document.getElementById("spell-cantrip-label");
     const spellMasteryHead = document.getElementById("spell-mastery-head");
     const spellMasteryCell = document.getElementById("spell-mastery-cell");
+    const spellPsionicHead = document.getElementById("spell-psionic-head");
+    const spellPsionicCell = document.getElementById("spell-psionic-cell");
+    const spellPsionicOutput = document.getElementById("spellcasting-summary-psionic");
     const spellTableSummary = document.getElementById("spell-table-summary");
     const spellPreparedCount = document.getElementById("spell-prepared-count");
     const spellMulticlassNote = document.getElementById("spell-multiclass-note");
     const spellMainClass = document.getElementById("spell-main-class");
     const builderClearData = document.getElementById("builder-clear-data");
+    const builderImportExportToggle = document.getElementById("builder-import-export-toggle");
+    const builderImportExportMenu = document.getElementById("builder-import-export-menu");
+    const builderSaveManagerToggle = document.getElementById("builder-save-manager-toggle");
+    const saveManagerPanel = document.getElementById("save-manager-panel");
+    const saveManagerClose = document.getElementById("save-manager-close");
+    const saveManagerList = document.getElementById("save-manager-list");
+    const saveManagerNew = document.getElementById("save-manager-new");
+    const saveManagerImport = document.getElementById("save-manager-import");
+    const saveManagerImportFile = document.getElementById("save-manager-import-file");
+    const saveManagerStatus = document.getElementById("save-manager-status");
     const builderExportJson = document.getElementById("builder-export-json");
+    const builderJsonExportMenu = document.getElementById("builder-json-export-menu");
+    const builderExportCharacterJson = document.getElementById("builder-export-character-json");
+    const builderExportOwlbearJson = document.getElementById("builder-export-owlbear-json");
+    const builderExportFvttJson = document.getElementById("builder-export-fvtt-json");
     const builderImportJson = document.getElementById("builder-import-json");
     const builderExportPdf = document.getElementById("builder-export-pdf");
     const builderExportPng = document.getElementById("builder-export-png");
@@ -231,8 +248,9 @@
       "游侠", "游荡者", "术士", "魔契师", "法师", "奇械师"
     ];
     const thirdPartyClassNames = ["铳士", "怪物猎人", "拳斗士", "血族"];
+    const uaClassNames = ["灵能使"];
     const rohClassNames = [];
-    const classNames = [...coreClassNames, ...thirdPartyClassNames];
+    const classNames = [...coreClassNames, ...thirdPartyClassNames, ...uaClassNames];
     const rohRaceValues = new Set();
     const rohBackgroundNames = new Set();
     const rohOptionalTraits = new Map();
@@ -321,7 +339,8 @@
       "野蛮人": [
         ["狂战士道途"], ["兽心道途"], ["世界树道途"], ["狂热者道途"],
         ["战狂道途", "SCAG"], ["先祖守卫道途", "XGE"], ["风暴先驱道途", "XGE"],
-        ["狂野魔法道途", "TCE"], ["野兽道途", "TCE"], ["巨人道途", "BPGG"]
+        ["狂野魔法道途", "TCE"], ["野兽道途", "TCE"], ["巨人道途", "BPGG"],
+        ["精魂守卫道途"], ["风暴先驱道途（UA）"], ["辐光道途"]
       ],
       "吟游诗人": [
         ["舞蹈学院"], ["魅心学院"], ["逸闻学院"], ["勇气学院"],
@@ -333,28 +352,30 @@
         ["自然领域", "PHB14"], ["风暴领域", "PHB14"], ["死亡领域", "DMG14"],
         ["锻造领域", "XGE"], ["秩序领域", "TCE"], ["和平领域", "TCE"],
         ["暮光领域", "TCE"], ["知识领域", "FR"], ["坟墓领域", "RHW"],
-        ["奥秘领域", "AU"]
+        ["奥秘领域", "AU"], ["瘟疫领域"], ["自由领域"]
       ],
       "德鲁伊": [
         ["大地结社"], ["月亮结社"], ["海洋结社"], ["星辰结社"],
         ["梦境结社", "XGE"], ["牧人结社", "XGE"], ["孢子结社", "TCE"],
-        ["野火结社", "TCE"]
+        ["野火结社", "TCE"], ["恩护结社"], ["泰坦结社"], ["孢子结社（UA）"]
       ],
       "战士": [
         ["战斗大师"], ["勇士"], ["奥法骑士"], ["灵能武士"],
         ["骑兵", "XGE"], ["武士", "XGE"], ["回音骑士", "EGW"],
-        ["符文骑士", "TCE"], ["旗将", "FR"], ["魔射手", "AU"]
+        ["符文骑士", "TCE"], ["旗将", "FR"], ["魔射手", "AU"],
+        ["角斗士"], ["骁骑士"], ["地狱骑士"]
       ],
       "武僧": [
         ["命流武者"], ["暗影武者"], ["四象武者"], ["散打武者"],
         ["永亡宗", "SCAG"], ["醉拳宗", "XGE"], ["剑圣宗", "XGE"],
         ["日魂宗", "XGE"], ["星我宗", "TCE"], ["神龙宗", "FTD"],
-        ["秘术武者", "AU"]
+        ["秘术武者", "AU"], ["醉拳武者"]
       ],
       "圣武士": [
         ["奉献之誓"], ["荣耀之誓"], ["古贤之誓"], ["复仇之誓"],
         ["破誓者", "DMG14"], ["王冠之誓", "SCAG"], ["征服之誓", "XGE"],
-        ["救赎之誓", "XGE"], ["守望之誓", "TCE"], ["巨灵贵族之誓", "FR"]
+        ["救赎之誓", "XGE"], ["守望之誓", "TCE"], ["巨灵贵族之誓", "FR"],
+        ["破誓者（UA）"], ["护法之誓"]
       ],
       "游侠": [
         ["驯兽师"], ["妖精漫游者"], ["幽域追猎者"], ["猎人"],
@@ -364,23 +385,26 @@
       "游荡者": [
         ["诡术师"], ["刺客"], ["魂刃"], ["盗贼"],
         ["调查员", "XGE"], ["策士", "XGE"], ["斥候", "XGE"],
-        ["风流剑客", "XGE"], ["三神门徒", "FR"], ["鬼魅", "RHW"]
+        ["风流剑客", "XGE"], ["三神门徒", "FR"], ["鬼魅", "RHW"],
+        ["窃法者"], ["家族特工"]
       ],
       "术士": [
         ["畸变术法"], ["时械术法"], ["龙族术法"], ["狂野术法"],
         ["神圣之魂", "XGE"], ["风暴术法", "XGE"], ["月之术法", "DSDQ"],
-        ["咒火术法", "FR"], ["幽影术法", "RHW"]
+        ["咒火术法", "FR"], ["幽影术法", "RHW"], ["亵渎术法"], ["恶魔术法"], ["幽辉术法"]
       ],
       "魔契师": [
         ["至高妖精宗主"], ["天界宗主"], ["邪魔宗主"], ["旧日支配者宗主"],
         ["不朽者", "SCAG"], ["咒剑", "XGE"], ["深海意志", "TCE"],
-        ["巨灵宗主", "TCE"], ["死灵宗主", "RHW"], ["契灵宗主", "AU"]
+        ["巨灵宗主", "TCE"], ["死灵宗主", "RHW"], ["契灵宗主", "AU"],
+        ["巫王宗主"]
       ],
       "法师": [
         ["防护师"], ["预言师"], ["塑能师"], ["幻术师"],
         ["战争魔法", "XGE"], ["时间魔法", "EGW"], ["重力魔法", "EGW"],
         ["书士会", "TCE"], ["剑咏者", "FR"], ["咒法师", "AU"],
-        ["惑控师", "AU"], ["死灵师", "AU"], ["变化师", "AU"]
+        ["惑控师", "AU"], ["死灵师", "AU"], ["变化师", "AU"],
+        ["伊玛斯卡奥术师"]
       ],
       "奇械师": [
         ["炼金师"], ["装甲师"], ["魔炮师"], ["战地匠师"],
@@ -400,6 +424,9 @@
       "血族": [
         ["布鲁赫"], ["冈格罗"], ["勒森魃"], ["诺斯费拉图"],
         ["妥芮朵"], ["梵卓"]
+      ],
+      "灵能使": [
+        ["蜕变使"], ["念动使"], ["传心使"], ["裂空使"]
       ]
     };
 
@@ -457,7 +484,8 @@
       "铳士": "Gunslinger",
       "怪物猎人": "Monster Hunter",
       "拳斗士": "Pugilist",
-      "血族": "Kindred"
+      "血族": "Kindred",
+      "灵能使": "Psion"
     };
 
     const classCoreTraits = {
@@ -619,6 +647,15 @@
         weapons: "简易武器和具有轻型词条的军用武器",
         armor: "轻甲和胸甲",
         equipment: "选择A或B：（A）皮甲，2把匕首，短剑，你选择的工匠工具，探索套组以及15GP；或者（B）75GP"
+      },
+      "灵能使": {
+        ability: "智力",
+        hitDie: "每灵能使等级D6",
+        saves: "智力与感知",
+        skillsHtml: `选择2项：${termList(["奥秘", "洞悉", "威吓", "调查", "医药", "察觉", "游说"])}`,
+        weapons: "简易武器",
+        armor: "无",
+        equipment: "选择A或B：（A）短矛、2把匕首，轻弩，20支弩矢，卷轴匣、地城套组与6GP；或（B）50GP"
       }
     };
 
@@ -639,7 +676,8 @@
       "铳士": ["敏捷", "魅力"],
       "怪物猎人": ["敏捷", "智力"],
       "拳斗士": ["力量", "体质"],
-      "血族": ["体质", "魅力"]
+      "血族": ["体质", "魅力"],
+      "灵能使": ["智力", "感知"]
     };
 
     const abilityRows = [
@@ -669,6 +707,7 @@
       "怪物猎人": 10,
       "拳斗士": 10,
       "血族": 10,
+      "灵能使": 6,
       "术士": 6,
       "法师": 6
     };
@@ -767,7 +806,8 @@
       "术士": "cha",
       "魔契师": "cha",
       "法师": "int",
-      "奇械师": "int"
+      "奇械师": "int",
+      "灵能使": "int"
     };
 
     const combatBase = {
@@ -1984,6 +2024,7 @@
       if (rohClassNames.length) appendGroup("—ROH职业—", rohClassNames);
       appendGroup("—核心职业—", coreClassNames);
       appendGroup("—第三方职业—", thirdPartyClassNames);
+      appendGroup("—UA职业—", uaClassNames);
       appendGroup("—其他—", []);
 
       const custom = document.createElement("option");
@@ -2066,7 +2107,16 @@
       placeholder.textContent = level !== null && level >= 3 ? "请选择" : "—";
       subclassField.appendChild(placeholder);
 
+      let uaHeaderAdded = false;
       for (const [name, source = "", disabled = false] of subclassEntries) {
+        if (!uaHeaderAdded && getUaSubclassPath(className, name)) {
+          const uaHeader = document.createElement("option");
+          uaHeader.value = "__ua_subclass_group__";
+          uaHeader.textContent = "——UA子职——";
+          uaHeader.disabled = true;
+          subclassField.appendChild(uaHeader);
+          uaHeaderAdded = true;
+        }
         const option = document.createElement("option");
         option.value = name;
         option.disabled = Boolean(disabled);
@@ -4610,14 +4660,16 @@ ${description}${identityHtml}`;
       wizard: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25],
       cleric: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
       full: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
-      half: [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15]
+      half: [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15],
+      psion: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 17, 18, 19, 20, 21, 22]
     };
 
     const cantripSpellCounts = {
       wizardCleric: [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
       sorcerer: [4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
       druidBard: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-      artificer: [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4]
+      artificer: [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4],
+      psion: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
     };
 
     const warlockPactData = {
@@ -5242,6 +5294,26 @@ ${description}${identityHtml}`;
       20: [4, 3, 3, 3, 3, 2, 2, 1, 1]
     };
 
+    function getPsionLevel() {
+      let total = 0;
+      if (classSelect.value === "灵能使") total += getLevel(levelInput) ?? 0;
+      if (multiClassSelect.value === "灵能使") total += getLevel(multiLevelInput) ?? 0;
+      for (const entry of getExtraMultiEntries()) {
+        if (entry.classSelect.value === "灵能使") total += getLevel(entry.levelInput) ?? 0;
+      }
+      return total;
+    }
+
+    function getPsionDie(level = getPsionLevel()) {
+      if (!level || level < 1) return "—";
+      if (level >= 17) return "12d12";
+      if (level >= 13) return "10d10";
+      if (level >= 11) return "8d10";
+      if (level >= 9) return "8d8";
+      if (level >= 5) return "6d8";
+      return "4d6";
+    }
+
     const thirdCasterSubclasses = {
       "战士": ["奥法骑士"],
       "游荡者": ["诡术师"],
@@ -5258,7 +5330,7 @@ ${description}${identityHtml}`;
 
     function getCasterLevel() {
       const fullCasters = new Set([
-        "吟游诗人", "牧师", "德鲁伊", "术士", "法师",
+        "吟游诗人", "牧师", "德鲁伊", "术士", "法师", "灵能使",
         "术师", "辅助", "医疗"
       ]);
       const halfCasters = new Set(["圣武士", "游侠", "奇械师", "特种"]);
@@ -5289,7 +5361,7 @@ ${description}${identityHtml}`;
 
     function extraMulticlassHasSpellcasting() {
       const spellcastingClasses = new Set([
-        "吟游诗人", "牧师", "德鲁伊", "术士", "法师",
+        "吟游诗人", "牧师", "德鲁伊", "术士", "法师", "灵能使",
         "圣武士", "游侠", "奇械师", "魔契师",
         "术师", "辅助", "医疗", "特种"
       ]);
@@ -5307,6 +5379,7 @@ ${description}${identityHtml}`;
       if (!className || level === null || level < 1) return null;
 
       const index = Math.min(20, level) - 1;
+      if (className === "灵能使") return preparedSpellCounts.psion[index];
       if (["术师", "辅助", "医疗"].includes(className)) return preparedSpellCounts.full[index];
       if (className === "特种") return preparedSpellCounts.half[index];
       if (className === "法师") return preparedSpellCounts.wizard[index];
@@ -5330,6 +5403,7 @@ ${description}${identityHtml}`;
 
       const index = Math.min(20, level) - 1;
 
+      if (className === "灵能使") return cantripSpellCounts.psion[index];
       if (["术师", "辅助", "医疗"].includes(className)) return cantripSpellCounts.sorcerer[index];
       if (className === "特种") return 0;
       if (className === "法师" || className === "牧师") {
@@ -5383,15 +5457,18 @@ ${description}${identityHtml}`;
       "牧师": "牧师法术速查.html",
       "圣武士": "圣武士法术速查.html",
       "游侠": "游侠法术速查.html",
-      "术士": "术士法术速查.html"
+      "术士": "术士法术速查.html",
+      "灵能使": "灵能使法术列表.htm"
     };
     const SPELL_LOOKUP_ALL_PAGE = "5E万法大全.html";
     const ROH_SPELL_LOOKUP_URL = "https://astratide.github.io/ROH-online/topics/第五章：施法规则/法术速查.html";
     const ROH_SPELL_TABLE_LOOKUP_URL = "https://astratide.github.io/ROH-online/topics/第五章：施法规则/法术表构建.html";
+    const PSION_SPELL_LOOKUP_URL = "https://5echm.kagangtuya.top/topics/其他/新UA/灵能二期/灵能使法术列表.htm";
+    const PSION_NEW_SPELLS_URL = "https://5echm.kagangtuya.top/topics/其他/新UA/灵能二期/新法术.htm";
 
     function isSpellcastingClassEntry(name, subclass) {
       const spellcastingClasses = new Set([
-        "吟游诗人", "牧师", "德鲁伊", "术士", "法师",
+        "吟游诗人", "牧师", "德鲁伊", "术士", "法师", "灵能使",
         "圣武士", "游侠", "奇械师", "魔契师",
         "术师", "辅助", "医疗", "特种"
       ]);
@@ -5504,6 +5581,7 @@ ${description}${identityHtml}`;
           { label: "洛温初光", source: "洛温：初光", url: "https://5echm.kagangtuya.top/topics/被遗忘的国度/洛温初光/专长.htm" },
           { label: "艾伯伦龙纹", source: "艾伯伦：奇械锻炉", url: "https://5echm.kagangtuya.top/topics/艾伯伦：奇械锻炉/第二章/龙纹专长.htm" },
           { label: "反派UA", source: "反派UA", url: "https://5echm.kagangtuya.top/topics/其他/新UA/反派三期/起源专长.htm" },
+          { label: "灵能UA：狂野天赋", source: "灵能UA", url: "https://5echm.kagangtuya.top/topics/其他/新UA/灵能/新专长.htm" },
           { label: "外域专长(旧)", source: "印记城与外域", url: "https://5echm.kagangtuya.top/topics/印记城与外域/第一章/专长.htm" },
           { label: "斯翠海文学徒(旧)", source: "斯翠海文：混沌研习", url: "https://5echm.kagangtuya.top/topics/斯翠海文：混沌研习/玩家选项/专长.html" }
         ],
@@ -5528,7 +5606,10 @@ ${description}${identityHtml}`;
           { label: "塔莎专长(旧)", source: "塔莎的万事坩埚", url: "https://5echm.kagangtuya.top/topics/塔莎的万事坩埚/玩家选项/专长.html" },
           { label: "龙类赋礼(旧)", source: "费资本的巨龙宝库", url: "https://5echm.kagangtuya.top/topics/费资本的巨龙宝库/玩家选项/龙类专长.html" },
           { label: "巨人专长(旧)", source: "毕格比巨献：巨人之荣耀", url: "https://5echm.kagangtuya.top/topics/巨人之荣耀/角色选项/专长.htm" },
-          { label: "卡牌占卜师(旧)", source: "万象无常书", url: "https://5echm.kagangtuya.top/topics/万象无常书/贤者/专长：卡牌占卜师.htm" }
+          { label: "卡牌占卜师(旧)", source: "万象无常书", url: "https://5echm.kagangtuya.top/topics/万象无常书/贤者/专长：卡牌占卜师.htm" },
+          { label: "UA死骑道途", source: "反派UA", url: "https://5echm.kagangtuya.top/topics/其他/新UA/反派一期/邪恶道途-死亡骑士道途.htm" },
+          { label: "UA巫妖道途", source: "反派UA", url: "https://5echm.kagangtuya.top/topics/其他/新UA/反派一期/邪恶道途-巫妖道途.htm" },
+          { label: "UA蜕变道途", source: "幽暗地域UA", url: "https://5echm.kagangtuya.top/topics/其他/新UA/幽暗地域/蜕变道途.htm" }
         ],
         third: [
           { label: "歪曲之月", source: "歪曲之月", url: "https://5echm.kagangtuya.top/topics/第三方/歪曲之月/第五章/通用专长.htm" },
@@ -5705,6 +5786,25 @@ ${noteHtml}
 <span class="spell-lookup-resize" title="调整大小" aria-hidden="true"></span>`;
     }
 
+    function buildPsionSpellLookupTooltip(selection) {
+      const tabList = `<div class="lookup-page-tabs">
+<button class="lookup-page-tab is-active" type="button" data-lookup-page-url="${PSION_SPELL_LOOKUP_URL}" data-lookup-page-title="灵能使法术速查">灵能使法术列表</button>
+<button class="lookup-page-tab" type="button" data-lookup-page-url="${PSION_NEW_SPELLS_URL}" data-lookup-page-title="新法术详述">新法术详述</button>
+</div>`;
+      return `<div class="spell-lookup-head">
+<span class="reference-title">${escapePlainText(selection.label || "灵能使")} · 法术速查 Spell Lookup</span>
+<span class="spell-lookup-actions">
+${buildIframeZoomActions()}
+<button class="spell-lookup-back" type="button" title="回退" aria-label="回退">←</button>
+<button class="spell-lookup-close" type="button" title="关闭" aria-label="关闭">×</button>
+</span>
+</div>
+${tabList}
+<div class="spell-lookup-frame-wrap"><iframe class="spell-lookup-frame" src="${PSION_SPELL_LOOKUP_URL}" title="灵能使法术速查" loading="eager" referrerpolicy="no-referrer"></iframe></div>
+<div class="spell-lookup-note">此速查来自 5e不全书，需要联网加载。若内容未显示，请点击此处——><a href="${PSION_SPELL_LOOKUP_URL}" target="_blank" rel="noopener noreferrer">“在新窗口打开”</a>。</div>
+<span class="spell-lookup-resize" title="调整大小" aria-hidden="true"></span>`;
+    }
+
     function buildSpellLookupTooltip(mode) {
       const allSpells = mode === "all";
       const rohSpells = mode === "roh";
@@ -5719,6 +5819,10 @@ ${noteHtml}
         : rohSpells || rohTable
           ? ""
           : SPELL_LOOKUP_PAGES[lookupClass];
+
+      if (!allSpells && !rohSpells && !rohTable && lookupClass === "灵能使") {
+        return buildPsionSpellLookupTooltip(selection);
+      }
 
       if (!allSpells && !rohSpells && !rohTable && (!selection.className || !page)) {
         return `<div class="spell-lookup-head">
@@ -5789,6 +5893,15 @@ ${buildIframeZoomActions()}
       setSpellSummaryValue(spellCantripCount, cantripTotal);
       setSpellSummaryValue(spellPreparedCount, preparedTotal);
       spellMulticlassNote.hidden = !extraMulticlassHasSpellcasting();
+
+      const psionDie = getPsionDie();
+      const showPsion = psionDie !== "—";
+      if (spellPsionicHead) spellPsionicHead.hidden = !showPsion;
+      if (spellPsionicCell) spellPsionicCell.hidden = !showPsion;
+      if (spellPsionicOutput) {
+        spellPsionicOutput.textContent = psionDie;
+        spellPsionicOutput.classList.toggle("is-empty", !showPsion);
+      }
 
       const slots = warlock ? [] : (spellSlotsByCasterLevel[casterLevel] || []);
 
@@ -6009,6 +6122,50 @@ ${buildIframeZoomActions()}
       DMG14: "城主指南（2014）"
     };
 
+    const UA_SUBCLASS_LOOKUP = {
+      "德鲁伊": {
+        "恩护结社": "其他/新UA/浩劫子职/德鲁伊-恩护结社.htm",
+        "泰坦结社": "其他/新UA/反派三期/德鲁伊-泰坦结社.htm",
+        "孢子结社（UA）": "其他/新UA/幽暗地域三期/德鲁伊-孢子结社.htm"
+      },
+      "战士": {
+        "角斗士": "其他/新UA/浩劫子职/角斗士.htm",
+        "骁骑士": "其他/新UA/xge子职业更新/战士-骁骑士.htm",
+        "地狱骑士": "其他/新UA/反派三期/战士-地狱骑士.htm"
+      },
+      "术士": {
+        "亵渎术法": "其他/新UA/浩劫子职/亵渎术法.htm",
+        "恶魔术法": "其他/新UA/反派三期/术士-恶魔术法.htm",
+        "幽辉术法": "其他/新UA/幽暗地域二期/幽辉术法.htm"
+      },
+      "魔契师": {
+        "巫王宗主": "其他/新UA/浩劫子职/魔契师-巫王宗主.htm"
+      },
+      "野蛮人": {
+        "精魂守卫道途": "其他/新UA/xge子职业更新/野蛮人-精魂守卫道途.htm",
+        "风暴先驱道途（UA）": "其他/新UA/xge子职业更新/野蛮人-风暴先驱道途.htm",
+        "辐光道途": "其他/新UA/幽暗地域三期/野蛮人-辐光道途.htm"
+      },
+      "武僧": {
+        "醉拳武者": "其他/新UA/xge子职业更新/武僧-醉拳武者.htm"
+      },
+      "圣武士": {
+        "破誓者（UA）": "其他/新UA/xge子职业更新/圣武士-破誓者.htm",
+        "护法之誓": "其他/新UA/神秘子职/圣武士-护法之誓.htm"
+      },
+      "游荡者": {
+        "窃法者": "其他/新UA/神秘子职/游荡者-窃法者.htm",
+        "家族特工": "其他/新UA/幽暗地域/游荡者-家族特工.htm"
+      },
+      "牧师": {
+        "瘟疫领域": "其他/新UA/反派一期/牧师-瘟疫领域.htm",
+        "自由领域": "其他/新UA/幽暗地域三期/牧师-自由领域.htm"
+      },
+      "法师": {
+        "伊玛斯卡奥术师": "其他/新UA/幽暗地域三期/法师-伊玛斯卡奥术师.htm"
+      }
+    };
+
     const THIRD_PARTY_LOOKUP = {
       "铳士": {
         classPath: "第三方/瓦尔达的秘密尖塔/铳士/铳士职业.htm",
@@ -6056,16 +6213,41 @@ ${buildIframeZoomActions()}
           "妥芮朵": "第三方/吸血鬼：避世潜藏/血族职业/妥芮朵.htm",
           "梵卓": "第三方/吸血鬼：避世潜藏/血族职业/梵卓.htm"
         }
+      },
+      "灵能使": {
+        classPath: "其他/新UA/灵能二期/灵能使.htm",
+        source: "灵能UA",
+        subclasses: {
+          "蜕变使": "其他/新UA/灵能二期/蜕变使.htm",
+          "念动使": "其他/新UA/灵能二期/念动使.htm",
+          "传心使": "",
+          "裂空使": "其他/新UA/灵能/裂空使.htm"
+        }
       }
     };
 
     function getThirdPartyLookup(className, subclassName = "") {
       const entry = THIRD_PARTY_LOOKUP[className];
       if (!entry) return null;
-      if (subclassName && entry.subclasses[subclassName]) {
-        return entry.subclasses[subclassName];
+      if (subclassName) {
+        return Object.prototype.hasOwnProperty.call(entry.subclasses, subclassName)
+          ? entry.subclasses[subclassName]
+          : entry.classPath;
       }
       return entry.classPath;
+    }
+
+    function getUaSubclassPath(className, subclassName = "") {
+      return UA_SUBCLASS_LOOKUP[className]?.[subclassName] || "";
+    }
+
+    function getThirdPartyLookupUrl(className, subclassName = "") {
+      const entry = THIRD_PARTY_LOOKUP[className];
+      if (!entry) return null;
+      const path = subclassName && Object.prototype.hasOwnProperty.call(entry.subclasses, subclassName)
+        ? entry.subclasses[subclassName]
+        : entry.classPath;
+      return path ? encodeURI(`${CLASS_FEATURE_LOOKUP_BASE}${path}`) : "";
     }
 
     function getRohClassEntry(className) {
@@ -6090,10 +6272,10 @@ ${buildIframeZoomActions()}
     function buildSubclassLookupUrl(className, subclassName) {
       const rohUrl = getRohLookupUrl(className, subclassName);
       if (rohUrl) return rohUrl;
-      const thirdPartyPath = getThirdPartyLookup(className, subclassName);
-      if (thirdPartyPath) {
-        return encodeURI(`${CLASS_FEATURE_LOOKUP_BASE}${thirdPartyPath}`);
-      }
+      const uaPath = getUaSubclassPath(className, subclassName);
+      if (uaPath) return encodeURI(`${CLASS_FEATURE_LOOKUP_BASE}${uaPath}`);
+      const thirdPartyUrl = getThirdPartyLookupUrl(className, subclassName);
+      if (thirdPartyUrl !== null) return thirdPartyUrl;
 
       const source = getSubclassSourceCode(className, subclassName);
       const legacyWarlockNames = new Set(["XGE", "TCE", "SCAG"]);
@@ -6153,6 +6335,7 @@ ${buildIframeZoomActions()}
       const thirdParty = THIRD_PARTY_LOOKUP[className];
       if (thirdParty) return thirdParty.source;
       if (!needsSubclass) return CLASS_FEATURE_LOOKUP_SOURCE;
+      if (getUaSubclassPath(className, subclassName)) return "UA";
       const source = getSubclassSourceCode(className, subclassName);
       return SUBCLASS_SOURCE_BOOKS[source] || CLASS_FEATURE_LOOKUP_SOURCE;
     }
@@ -6161,10 +6344,10 @@ ${buildIframeZoomActions()}
       if (!className || className === CUSTOM_VALUE) return "";
       const rohUrl = getRohLookupUrl(className, subclassName);
       if (rohUrl) return rohUrl;
-      const thirdPartyPath = getThirdPartyLookup(className, subclassName);
-      if (thirdPartyPath) {
-        return encodeURI(`${CLASS_FEATURE_LOOKUP_BASE}${thirdPartyPath}`);
-      }
+      const uaPath = getUaSubclassPath(className, subclassName);
+      if (uaPath) return encodeURI(`${CLASS_FEATURE_LOOKUP_BASE}${uaPath}`);
+      const thirdPartyUrl = getThirdPartyLookupUrl(className, subclassName);
+      if (thirdPartyUrl !== null) return thirdPartyUrl;
       if (!subclassName) {
         return encodeURI(`${CLASS_FEATURE_LOOKUP_BASE}玩家手册2024/角色职业/${className}/${className}.htm`);
       }
@@ -6210,17 +6393,18 @@ ${buildIframeZoomActions()}
       if (!button) return;
       button.textContent = title;
       button.title = title;
-      button.hidden = !className;
       button.dataset.lookupTitle = title;
       const needsSubclass = kind.endsWith("subclass");
+      const lookupUrl = className && (!needsSubclass || subclassName)
+        ? buildClassFeatureLookupUrl(className, subclassName)
+        : "";
+      button.hidden = !className || !lookupUrl;
       button.dataset.lookupSource = getClassFeatureLookupSource(
         className,
         subclassName,
         needsSubclass
       );
-      button.dataset.lookupUrl = className && (!needsSubclass || subclassName)
-        ? buildClassFeatureLookupUrl(className, subclassName)
-        : "";
+      button.dataset.lookupUrl = lookupUrl;
     }
 
     function setupClassFeatureLookupButtons() {
@@ -6429,9 +6613,9 @@ ${buildIframeZoomActions()}
     }
 
     const armorNames = {
-      "无甲": ["法师护甲", "大法师法袍", "武僧", "野蛮人", "龙术", "舞蹈诗", "巨灵流光", "蛇鳞甲", "自定义"],
+      "无甲": ["法师护甲", "大法师法袍", "武僧", "野蛮人", "龙术", "舞蹈诗", "巨灵流光", "自定义"],
       "轻甲": ["布甲", "皮甲", "镶钉皮甲"],
-      "中甲": ["兽皮甲", "链甲衫", "鳞甲", "胸甲", "半身板甲"],
+      "中甲": ["兽皮甲", "链甲衫", "鳞甲", "胸甲", "半身板甲", "蛇鳞甲"],
       "重甲": ["环甲", "链甲", "板条甲", "板甲"]
     };
 
@@ -7396,13 +7580,16 @@ ${buildIframeZoomActions()}
 
     function currentMainClassName() {
       return isCustomMainClass()
-        ? (customClassInput.value.trim() || "自定义职业")
+        ? (cleanCustomFeatureName(customClassInput.value) || "自定义职业")
         : classSelect.value;
     }
 
     function currentMainSubclass() {
       if (isCustomMainClass() || subclassSelect.value === CUSTOM_VALUE) {
-        return customSubclassInput.value.trim();
+        return cleanCustomFeatureName(
+          customSubclassInput.value,
+          classSelect.value === CUSTOM_VALUE ? "" : classSelect.value
+        );
       }
       return subclassSelect.value;
     }
@@ -7424,13 +7611,16 @@ ${buildIframeZoomActions()}
 
     function currentMultiClassName() {
       return isCustomMultiClass()
-        ? (customMultiClassInput.value.trim() || "自定义职业")
+        ? (cleanCustomFeatureName(customMultiClassInput.value) || "自定义职业")
         : multiClassSelect.value;
     }
 
     function currentMultiSubclass() {
       return isCustomMultiClass()
-        ? customMultiSubclassInput.value.trim()
+        ? cleanCustomFeatureName(
+            customMultiSubclassInput.value,
+            multiClassSelect.value === CUSTOM_VALUE ? "" : multiClassSelect.value
+          )
         : multiSubclassSelect.value;
     }
 
@@ -7919,7 +8109,7 @@ ${buildIframeZoomActions()}
 
     function extractClassFeatureHeading(node) {
       if (!node || node.nodeType !== Node.ELEMENT_NODE) return null;
-      if (!/^(P|DIV|H[1-6])$/.test(node.tagName)) return null;
+      if (!/^(P|DIV|H[1-6]|B|STRONG|SPAN|FONT)$/.test(node.tagName)) return null;
       const text = (node.textContent || "").replace(/\s+/g, " ").trim();
       if (!/^\d+\s*级\s*[:：]/.test(text)) return null;
 
@@ -8165,12 +8355,42 @@ ${buildIframeZoomActions()}
 
     function parseClassFeaturePaste(html) {
       const doc = new DOMParser().parseFromString(html, "text/html");
-      const headingNodes = [...doc.body.querySelectorAll("h1, h2, h3, h4, h5, h6")]
-        .filter((heading) => /^\d+\s*级\s*[:：]/.test(
-          (heading.textContent || "").replace(/\s+/g, " ").trim()
+      const headingPattern = /^\d+\s*级\s*[:：]/;
+      const headingText = (node) => (node.textContent || "").replace(/\s+/g, " ").trim();
+
+      const headingNodes = [...doc.body.querySelectorAll("*")].filter((node) => {
+        if (node.closest("table")) return false;
+        if (!headingPattern.test(headingText(node))) return false;
+        return ![...node.querySelectorAll("*")].some((child) => (
+          !child.closest("table") && headingPattern.test(headingText(child))
         ));
+      });
+
       if (headingNodes.length) {
-        return parseClassFeatureHeadingNodes(doc, headingNodes);
+        const features = headingNodes.map((heading, index) => {
+          const headingData = extractClassFeatureHeading(heading);
+          const nameHtml = headingData?.nameHtml || heading.innerHTML;
+          const range = doc.createRange();
+          range.setStartAfter(heading);
+          if (headingNodes[index + 1]) {
+            range.setEndBefore(headingNodes[index + 1]);
+          } else {
+            range.setEnd(doc.body, doc.body.childNodes.length);
+          }
+          const content = document.createElement("div");
+          if (headingData?.descHtml) content.innerHTML = headingData.descHtml;
+          content.append(range.cloneContents());
+          const headingLevel = Number(heading.tagName.replace(/\D/g, ""));
+          return {
+            nameHtml: sanitizeBuilderHtml(convertClassFeatureHtml(nameHtml)),
+            descHtml: sanitizeBuilderHtml(normalizeClassFeatureDescriptionHtml(
+              convertClassFeatureHtml(content.innerHTML)
+            )),
+            titleMaroon: headingLevel >= 5 && !classFeatureHeadingHasColor(heading)
+          };
+        });
+        const parsed = features.filter((feature) => feature.nameHtml || feature.descHtml);
+        if (parsed.length) return parsed;
       }
 
       const features = [];
@@ -8202,6 +8422,79 @@ ${buildIframeZoomActions()}
           ))
         }))
         .filter((feature) => feature.nameHtml || feature.descHtml);
+    }
+
+    function looksLikeCustomFeatureNameCorruption(value) {
+      const text = String(value || "");
+      if (!text.trim()) return false;
+      return /\d+\s*级\s*[:：]/.test(text) ||
+        /[\r\n]/.test(text) ||
+        text.length > 300;
+    }
+
+    function cleanCustomFeatureName(value, className = "") {
+      let name = String(value || "").replace(/\s+/g, " ").trim();
+      if (!looksLikeCustomFeatureNameCorruption(name)) return name;
+      const headingIndex = name.search(/\d+\s*级\s*[:：]/);
+      if (headingIndex >= 0) name = name.slice(0, headingIndex).trim();
+      const colon = name.match(/^([^：:]{1,60})[：:]\s*.+$/);
+      if (colon) name = colon[1].trim();
+      if (className && name.endsWith(className) && name.length > className.length + 1) {
+        name = name.slice(0, -className.length).trim();
+      }
+      return name.slice(0, 80).trim();
+    }
+
+    function repairCorruptedCustomFeatureNames() {
+      const entries = [
+        [customClassInput, ""],
+        [customSubclassInput, classSelect.value === CUSTOM_VALUE ? "" : classSelect.value],
+        [customMultiClassInput, ""],
+        [customMultiSubclassInput, multiClassSelect.value === CUSTOM_VALUE ? "" : multiClassSelect.value]
+      ];
+      for (const [input, className] of entries) {
+        if (!input || !looksLikeCustomFeatureNameCorruption(input.value)) continue;
+        input.value = cleanCustomFeatureName(input.value, className);
+      }
+    }
+
+    function bindCustomFeatureNamePasteGuard(input, editor) {
+      if (!input || !editor) return;
+      input.addEventListener("paste", (event) => {
+        const clipboard = event.clipboardData;
+        if (!clipboard) return;
+        const html = clipboard.getData("text/html") || "";
+        const text = clipboard.getData("text/plain") || "";
+        const plain = text || html.replace(/<[^>]*>/g, " ");
+        if (!looksLikeCustomFeatureNameCorruption(plain) &&
+            !(plain.length > 120 && /(特性|法术|职业)/.test(plain))) {
+          return;
+        }
+
+        event.preventDefault();
+        let features = html ? parseClassFeaturePaste(html) : [];
+        if (!features.length && text) {
+          const paragraphs = text.replace(/\r/g, "").split("\n")
+            .map((line) => `<p>${escapePlainText(line)}</p>`)
+            .join("");
+          features = parseClassFeaturePaste(paragraphs);
+          if (!features.length) features = parseClassFeaturePlainText(text);
+        }
+
+        if (features.length) {
+          const stack = getClassFeatureTableStack(editor);
+          stack.append(buildClassFeatureTable(features));
+          editor.innerHTML = "";
+          editor.dispatchEvent(new Event("input", { bubbles: true }));
+        } else {
+          editor.innerHTML = convertClassFeatureHtml(
+            html || escapePlainText(text).replace(/\n/g, "<br>")
+          );
+          editor.dispatchEvent(new Event("input", { bubbles: true }));
+          scheduleClassFeatureEditorParse(editor);
+        }
+        editor.focus();
+      });
     }
 
     function htmlContentToPlainText(html) {
@@ -9937,6 +10230,8 @@ ${buildIframeZoomActions()}
 
     const BUILDER_STORAGE_KEY = "dnd5e2024.builder.v1";
     const BUILDER_BACKUP_KEY = "dnd5e2024.builder.backup.v1";
+    const BUILDER_SAVE_SLOTS_KEY = "dnd5e2024.saves.v1";
+    const BUILDER_ACTIVE_SAVE_KEY = "dnd5e2024.activeSaveId";
     const EMBEDDED_SEEN_PREFIX = "dnd5e2024.embeddedSeen.";
     const builderPersistence = {
       restoring: false,
@@ -10213,7 +10508,10 @@ ${buildIframeZoomActions()}
           offsetY: appearanceImageState.offsetY
         },
         classFeatureTables: captureClassFeatureTables(),
-        customCoreTraits: { ...customCoreTraits }
+        customCoreTraits: { ...customCoreTraits },
+        extensions: {
+          ROH: rohExtensionActive
+        }
       };
     }
 
@@ -10680,6 +10978,7 @@ ${buildIframeZoomActions()}
       }
 
       applyStatic();
+      repairCorruptedCustomFeatureNames();
       updateSpellbookEmptyState();
       updateUnitConversions();
       applyStoredAttributeInitialScores();
@@ -10753,6 +11052,7 @@ ${buildIframeZoomActions()}
                 embeddedData.version !== 1) {
               throw new Error("离线角色卡数据格式不正确。");
             }
+            ensureRohExtensionForDataSync(embeddedData);
             restoreBuilderData(embeddedData);
             try {
               localStorage.setItem(`${EMBEDDED_SEEN_PREFIX}${embeddedId}`, "1");
@@ -10792,6 +11092,7 @@ ${buildIframeZoomActions()}
           return false;
         }
 
+        ensureRohExtensionForDataSync(data);
         restoreBuilderData(data);
         setBuilderSaveStatus("已恢复上次自动保存。");
         return true;
@@ -10799,6 +11100,372 @@ ${buildIframeZoomActions()}
         setBuilderSaveStatus("自动保存数据损坏，已忽略。", true);
         return false;
       }
+    }
+
+    function generateSaveId() {
+      return window.crypto && typeof window.crypto.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `save-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function readSaveSlots() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(BUILDER_SAVE_SLOTS_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed.filter((item) => item && item.id) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function writeSaveSlots(slots) {
+      try {
+        localStorage.setItem(BUILDER_SAVE_SLOTS_KEY, JSON.stringify(slots));
+      } catch (error) {
+        // 存储不可用时仍保留当前页面状态。
+      }
+    }
+
+    function getActiveSaveId() {
+      try {
+        return localStorage.getItem(BUILDER_ACTIVE_SAVE_KEY) || "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function setActiveSaveId(id) {
+      try {
+        if (id) localStorage.setItem(BUILDER_ACTIVE_SAVE_KEY, id);
+        else localStorage.removeItem(BUILDER_ACTIVE_SAVE_KEY);
+      } catch (error) {
+        // 存储不可用时忽略。
+      }
+    }
+
+    function characterNameFromBuilderData(data) {
+      const entry = (data?.staticControls || [])
+        .find((item) => item.key === "#builder-character-name");
+      return (entry?.value || "").trim() || "New Character";
+    }
+
+    function createSaveRecord(data, name = "") {
+      return {
+        id: generateSaveId(),
+        name: name || characterNameFromBuilderData(data),
+        updatedAt: new Date().toISOString(),
+        data
+      };
+    }
+
+    function syncCurrentSaveSlot() {
+      const slots = readSaveSlots();
+      let activeId = getActiveSaveId();
+      let index = slots.findIndex((item) => item.id === activeId);
+      const data = captureBuilderData();
+      const name = characterNameFromBuilderData(data);
+      if (index < 0) {
+        activeId = generateSaveId();
+        slots.unshift({ id: activeId, name, updatedAt: new Date().toISOString(), data });
+        setActiveSaveId(activeId);
+      } else {
+        slots[index] = {
+          ...slots[index],
+          name,
+          updatedAt: new Date().toISOString(),
+          data
+        };
+      }
+      writeSaveSlots(slots);
+      return { slots, activeId };
+    }
+
+    function formatSaveTime(value) {
+      const date = new Date(value);
+      if (!Number.isFinite(date.getTime())) return "";
+      const pad = (number) => String(number).padStart(2, "0");
+      return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    function downloadCharacterData(data, name) {
+      const safeName = (name || "角色卡").replace(/[\\/:*?"<>|]/g, "_");
+      const date = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json;charset=utf-8"
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${safeName}_${date}.json`;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function resetWorkspaceForNewSave() {
+      builderPersistence.restoring = true;
+      const embedded = document.getElementById("dnd-embedded-data");
+      if (embedded) {
+        try {
+          const embeddedId = embedded.dataset.embeddedId || "default";
+          localStorage.setItem(`${EMBEDDED_SEEN_PREFIX}${embeddedId}`, "1");
+        } catch (error) {
+          // 忽略存储失败。
+        }
+      }
+      try {
+        localStorage.removeItem(BUILDER_STORAGE_KEY);
+        localStorage.removeItem(BUILDER_BACKUP_KEY);
+      } catch (error) {
+        // 忽略存储失败。
+      }
+      window.location.reload();
+    }
+
+    async function loadSaveSlot(id) {
+      const { slots, activeId } = syncCurrentSaveSlot();
+      const record = slots.find((item) => item.id === id);
+      if (!record) return;
+      setActiveSaveId(id);
+      writeSaveSlots(slots);
+      try {
+        if (!record.data) {
+          resetWorkspaceForNewSave();
+          return;
+        }
+        await ensureRohExtensionForData(record.data);
+        restoreBuilderData(record.data);
+        saveBuilderData();
+        closeSaveManager();
+        setBuilderSaveStatus(`已载入存档：${record.name || "New Character"}`);
+      } catch (error) {
+        setSaveManagerStatus(`载入失败：${error.message}`, true);
+        setBuilderSaveStatus(`载入失败：${error.message}`, true);
+        setActiveSaveId(activeId);
+      }
+    }
+
+    function duplicateSaveSlot(id) {
+      const { slots } = syncCurrentSaveSlot();
+      const source = slots.find((item) => item.id === id);
+      if (!source) return;
+      const copy = createSaveRecord(
+        source.data ? JSON.parse(JSON.stringify(source.data)) : null,
+        `${source.name || "New Character"} 副本`
+      );
+      slots.unshift(copy);
+      writeSaveSlots(slots);
+      renderSaveManager();
+      setSaveManagerStatus(`已复制存档：${copy.name}`);
+    }
+
+    function exportSaveSlot(id) {
+      const { slots } = syncCurrentSaveSlot();
+      const source = slots.find((item) => item.id === id);
+      if (!source || !source.data) {
+        setSaveManagerStatus("该存档还没有可导出的数据。", true);
+        return;
+      }
+      downloadCharacterData(source.data, source.name);
+      setSaveManagerStatus(`已导出 JSON：${source.name}`);
+    }
+
+    function deleteSaveSlot(id) {
+      const { slots, activeId } = syncCurrentSaveSlot();
+      const index = slots.findIndex((item) => item.id === id);
+      if (index < 0) return;
+      const record = slots[index];
+      if (id === activeId) {
+        if (!window.confirm(`“${record.name || "New Character"}”是当前存档。删除后将新建空白角色，是否继续？`)) return;
+        slots.splice(index, 1);
+        writeSaveSlots(slots);
+        setActiveSaveId("");
+        resetWorkspaceForNewSave();
+        return;
+      }
+      if (!window.confirm(`删除存档“${record.name || "New Character"}”？`)) return;
+      slots.splice(index, 1);
+      writeSaveSlots(slots);
+      renderSaveManager();
+      setSaveManagerStatus(`已删除存档：${record.name || "New Character"}`);
+    }
+
+    function createNewCharacterSave() {
+      const { slots } = syncCurrentSaveSlot();
+      const record = createSaveRecord(null, "New Character");
+      slots.unshift(record);
+      writeSaveSlots(slots);
+      setActiveSaveId(record.id);
+      resetWorkspaceForNewSave();
+    }
+
+    function setSaveManagerStatus(message, isError = false) {
+      if (!saveManagerStatus) return;
+      saveManagerStatus.textContent = message;
+      saveManagerStatus.hidden = !message;
+      saveManagerStatus.classList.toggle("is-error", isError);
+    }
+
+    function renderSaveManager() {
+      if (!saveManagerList) return;
+      const { slots, activeId } = syncCurrentSaveSlot();
+      slots.sort((a, b) => {
+        if (a.id === activeId) return -1;
+        if (b.id === activeId) return 1;
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+      });
+      saveManagerList.replaceChildren();
+      if (!slots.length) {
+        const empty = document.createElement("div");
+        empty.className = "save-manager-empty";
+        empty.textContent = "尚无存档";
+        saveManagerList.append(empty);
+        return;
+      }
+      for (const record of slots) {
+        const row = document.createElement("div");
+        row.className = "save-manager-row";
+        row.classList.toggle("is-current", record.id === activeId);
+
+        const main = document.createElement("div");
+        main.className = "save-manager-main";
+        main.title = "载入此存档";
+        const nameLine = document.createElement("div");
+        nameLine.className = "save-manager-name-line";
+        const name = document.createElement("span");
+        name.className = "save-manager-name";
+        name.textContent = record.name || "New Character";
+        nameLine.append(name);
+        if (record.id === activeId) {
+          const badge = document.createElement("span");
+          badge.className = "save-manager-current-badge";
+          badge.textContent = "当前";
+          nameLine.append(badge);
+        }
+        const time = document.createElement("div");
+        time.className = "save-manager-time";
+        time.textContent = formatSaveTime(record.updatedAt);
+        main.append(nameLine, time);
+        main.addEventListener("click", () => {
+          if (record.id === activeId) {
+            closeSaveManager();
+            return;
+          }
+          loadSaveSlot(record.id);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "save-manager-row-actions";
+        for (const [label, handler] of [
+          ["复制", () => duplicateSaveSlot(record.id)],
+          ["导出", () => exportSaveSlot(record.id)],
+          ["删除", () => deleteSaveSlot(record.id)]
+        ]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            handler();
+          });
+          actions.append(button);
+        }
+        row.append(main, actions);
+        saveManagerList.append(row);
+      }
+    }
+
+    function positionSaveManager() {
+      if (!saveManagerPanel || !builderSaveManagerToggle) return;
+      const rect = builderSaveManagerToggle.getBoundingClientRect();
+      const top = Math.min(window.innerHeight - 24, rect.bottom + 6);
+      saveManagerPanel.style.top = `${Math.max(8, top)}px`;
+      saveManagerPanel.style.right = `${Math.max(10, window.innerWidth - rect.right)}px`;
+      saveManagerPanel.style.maxHeight = `${Math.max(220, window.innerHeight - top - 12)}px`;
+    }
+
+    function openSaveManager() {
+      if (!saveManagerPanel) return;
+      setImportExportMenuOpen(false);
+      setPngMenuOpen(false);
+      setSaveManagerStatus("");
+      saveManagerPanel.hidden = false;
+      builderSaveManagerToggle.setAttribute("aria-expanded", "true");
+      renderSaveManager();
+      positionSaveManager();
+    }
+
+    function closeSaveManager() {
+      if (!saveManagerPanel) return;
+      saveManagerPanel.hidden = true;
+      builderSaveManagerToggle?.setAttribute("aria-expanded", "false");
+    }
+
+    async function importSaveSlotFromFile(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        let data;
+        if (/\.html?$/i.test(file.name)) {
+          const documentNode = new DOMParser().parseFromString(text, "text/html");
+          const embedded = documentNode.getElementById("dnd-embedded-data");
+          if (!embedded) throw new Error("未找到离线角色卡数据。");
+          data = JSON.parse(embedded.textContent);
+        } else {
+          data = JSON.parse(text);
+        }
+        if (!data || data.schema !== "dnd5e2024.character" || data.version !== 1) {
+          throw new Error("文件不是有效的角色卡数据。");
+        }
+        const { slots } = syncCurrentSaveSlot();
+        const record = createSaveRecord(
+          data,
+          characterNameFromBuilderData(data) || file.name.replace(/\.[^.]+$/, "")
+        );
+        slots.unshift(record);
+        writeSaveSlots(slots);
+        setActiveSaveId(record.id);
+        await ensureRohExtensionForData(data);
+        restoreBuilderData(data);
+        saveBuilderData();
+        closeSaveManager();
+        setBuilderSaveStatus(`已从本地导入存档：${record.name}`);
+      } catch (error) {
+        setSaveManagerStatus(`导入失败：${error.message}`, true);
+        setBuilderSaveStatus(`导入失败：${error.message}`, true);
+      }
+    }
+
+    function initializeSaveManager() {
+      if (!saveManagerPanel || !builderSaveManagerToggle) return;
+      builderSaveManagerToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (saveManagerPanel.hidden) openSaveManager();
+        else closeSaveManager();
+      });
+      saveManagerClose?.addEventListener("click", closeSaveManager);
+      saveManagerNew?.addEventListener("click", createNewCharacterSave);
+      saveManagerImport?.addEventListener("click", () => saveManagerImportFile?.click());
+      saveManagerImportFile?.addEventListener("change", async (event) => {
+        event.stopPropagation();
+        const file = saveManagerImportFile.files && saveManagerImportFile.files[0];
+        saveManagerImportFile.value = "";
+        await importSaveSlotFromFile(file);
+      });
+      document.addEventListener("pointerdown", (event) => {
+        if (saveManagerPanel.hidden) return;
+        if (saveManagerPanel.contains(event.target) || builderSaveManagerToggle.contains(event.target)) return;
+        closeSaveManager();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !saveManagerPanel.hidden) {
+          closeSaveManager();
+          builderSaveManagerToggle.focus();
+        }
+      });
+      window.addEventListener("resize", () => {
+        if (!saveManagerPanel.hidden) positionSaveManager();
+      });
     }
 
     function clearBuilderData() {
@@ -10818,6 +11485,7 @@ ${buildIframeZoomActions()}
       try {
         localStorage.removeItem(BUILDER_STORAGE_KEY);
         localStorage.removeItem(BUILDER_BACKUP_KEY);
+        localStorage.removeItem(BUILDER_ACTIVE_SAVE_KEY);
       } catch (error) {
         // 存储不可用时仍刷新页面以清空当前界面。
       }
@@ -10862,6 +11530,9 @@ ${buildIframeZoomActions()}
       clone.querySelectorAll("#dnd-embedded-data").forEach((node) => node.remove());
       clone.querySelectorAll("#builder-import-offline-html, #builder-import-offline-file")
         .forEach((node) => node.remove());
+      for (const selector of ["#save-manager-panel", "#builder-import-export-menu", "#builder-png-menu"]) {
+        clone.querySelector(selector)?.setAttribute("hidden", "");
+      }
       clone.querySelectorAll(".paste-add-row-button").forEach((node) => node.remove());
 
       const clonedBody = clone.querySelector("body");
@@ -11221,6 +11892,413 @@ ${buildIframeZoomActions()}
     function setPngMenuOpen(open) {
       builderPngMenu.hidden = !open;
       builderExportPng.setAttribute("aria-expanded", String(open));
+      if (open && builderJsonExportMenu) {
+        builderJsonExportMenu.hidden = true;
+        builderExportJson.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    function setJsonExportMenuOpen(open) {
+      if (!builderJsonExportMenu || !builderExportJson) return;
+      builderJsonExportMenu.hidden = !open;
+      builderExportJson.setAttribute("aria-expanded", String(open));
+      if (open) {
+        builderPngMenu.hidden = true;
+        builderExportPng.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    const EXPORT_SKILL_DEFS = [
+      ["运动", "athletics", "ath", "str"],
+      ["特技", "acrobatics", "acr", "dex"],
+      ["巧手", "sleightOfHand", "slt", "dex"],
+      ["隐匿", "stealth", "ste", "dex"],
+      ["调查", "investigation", "inv", "int"],
+      ["奥秘", "arcana", "arc", "int"],
+      ["历史", "history", "his", "int"],
+      ["自然", "nature", "nat", "int"],
+      ["宗教", "religion", "rel", "int"],
+      ["察觉", "perception", "prc", "wis"],
+      ["洞悉", "insight", "ins", "wis"],
+      ["驯兽", "animalHandling", "ani", "wis"],
+      ["医药", "medicine", "med", "wis"],
+      ["求生", "survival", "sur", "wis"],
+      ["游说", "persuasion", "per", "cha"],
+      ["欺瞒", "deception", "dec", "cha"],
+      ["威吓", "intimidation", "itm", "cha"],
+      ["表演", "performance", "prf", "cha"]
+    ];
+    const EXPORT_ABILITY_KEYS = ["str", "dex", "con", "int", "wis", "cha"];
+    const EXPORT_ABILITY_CN = {
+      str: "力量", dex: "敏捷", con: "体质",
+      int: "智力", wis: "感知", cha: "魅力"
+    };
+    const EXPORT_ABILITY_KEY_BY_CN = {
+      "力量": "str", "敏捷": "dex", "体质": "con",
+      "智力": "int", "感知": "wis", "魅力": "cha"
+    };
+
+    function exportNumber(value, fallback = 0) {
+      const match = String(value ?? "").replace(/[—–]/g, "").match(/-?\d+(?:\.\d+)?/);
+      return match ? Number(match[0]) : fallback;
+    }
+
+    function exportFieldValue(id) {
+      return document.getElementById(id)?.value?.trim() || "";
+    }
+
+    function exportElementText(id) {
+      return document.getElementById(id)?.textContent?.trim() || "";
+    }
+
+    function exportHtmlText(html) {
+      return htmlContentToPlainText(html || "")
+        .replace(/\u00a0/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function exportSkillRows() {
+      return EXPORT_SKILL_DEFS.map(([name, key, abbr, ability]) => {
+        const nameCell = [...document.querySelectorAll(".skill-name-cell")]
+          .find((cell) => cell.dataset.skill === name);
+        const row = nameCell?.closest("tr");
+        const state = Number(row?.querySelector(".skill-prof-select")?.value) || 0;
+        const correction = row?.querySelector(".skill-correction-input")?.value.trim() || "";
+        const total = exportNumber(row?.querySelector(".skill-total")?.textContent, 0);
+        return {
+          name,
+          key,
+          abbr,
+          ability: row?.closest(".skill-table")?.dataset.ability || ability,
+          state,
+          correction,
+          total
+        };
+      });
+    }
+
+    function exportCantripRows() {
+      return [...document.querySelectorAll(".spellbook-row")].map((row) => {
+        const field = (name) => row.querySelector(`[data-field="${name}"]`)?.textContent?.trim() || "";
+        const levelText = field("level");
+        const level = levelText === "戏法" ? 0 : exportNumber(levelText, 0);
+        const detailRow = row.nextElementSibling;
+        return {
+          level,
+          name: field("name"),
+          school: field("school"),
+          castingTime: field("castingTime"),
+          range: field("range"),
+          components: field("components"),
+          duration: field("duration"),
+          prepared: normalizeSpellbookPrepared(
+            row.querySelector(".spellbook-prepared-select")?.value
+          ),
+          description: detailRow?.querySelector('[data-field="description"]')?.innerText?.trim() || ""
+        };
+      }).filter((spell) => spell.name);
+    }
+
+    function exportFeatureList() {
+      const classFeatures = [];
+      const tables = captureClassFeatureTables();
+      for (const [editorId, tableList] of Object.entries(tables)) {
+        for (const table of tableList || []) {
+          for (const feature of table.features || []) {
+            const name = exportHtmlText(feature.nameHtml)
+              .replace(/^\d+\s*级\s*[:：]\s*/, "");
+            const description = exportHtmlText(feature.descHtml);
+            if (!name && !description) continue;
+            classFeatures.push({
+              name,
+              description: description || null,
+              level: null,
+              editorId
+            });
+          }
+        }
+      }
+
+      const raceText = exportElementText("builder-race-traits");
+      const raceFeatures = raceText
+        ? [{ name: currentRaceName(), description: raceText, level: null }]
+        : [];
+
+      const feats = [...featTableBody.children].map((row) => {
+        const select = row.querySelector(".feat-name-select");
+        const custom = row.querySelector(".feat-custom-name-input");
+        const name = select?.value === CUSTOM_VALUE
+          ? custom?.value.trim()
+          : select?.value.trim();
+        return {
+          name,
+          description: row.querySelector(".feat-description")?.value?.trim() || null,
+          level: exportNumber(row.querySelector(".feat-level-input")?.value, 0) || null
+        };
+      }).filter((feat) => feat.name);
+
+      const fightingStyleFeats = [...combatFeatBody.children].map((row) => {
+        const select = row.querySelector(".combat-style-select");
+        const custom = row.querySelector(".combat-style-custom-input");
+        const name = select?.value === CUSTOM_VALUE
+          ? custom?.value.trim()
+          : select?.value.trim();
+        return {
+          name,
+          description: row.querySelector(".feat-description-rich")?.innerText?.trim() || null,
+          level: null
+        };
+      }).filter((feat) => feat.name);
+
+      const specialAbilities = [...specialAbilityBody.children].map((row) => ({
+        name: row.querySelector(".special-ability-name-input")?.value?.trim() || "",
+        description: row.querySelector(".feat-description")?.value?.trim() || null,
+        level: null
+      })).filter((ability) => ability.name);
+
+      return {
+        classFeatures,
+        raceFeatures,
+        feats,
+        fightingStyleFeats,
+        specialAbilities
+      };
+    }
+
+    function exportWeaponRows() {
+      return [...equipmentWeaponBody.querySelectorAll("tr")].map((row) => {
+        const select = row.querySelector(".equipment-weapon-name-select");
+        const custom = row.querySelector(".weapon-custom-name");
+        const name = select?.value === CUSTOM_VALUE || select?.value === "自定义"
+          ? custom?.value.trim()
+          : select?.value.trim();
+        const rawAttack = row.querySelector(".equipment-attack-input")?.value.trim() || "0";
+        const attackNumber = exportNumber(rawAttack, 0);
+        const attackBonus = attackNumber >= 0 ? `+${attackNumber}` : String(attackNumber);
+        return {
+          name,
+          ability: row.querySelector(".equipment-ability-select")?.value || "",
+          attackBonus,
+          damage: row.querySelector(".equipment-damage-input")?.value.trim() || "",
+          damageType: row.querySelector(".equipment-damage-type-select")?.value || "",
+          mastery: row.querySelector(".equipment-mastery-select")?.value || null,
+          properties: row.querySelector(".equipment-property-input")?.value.trim() || null
+        };
+      }).filter((weapon) => weapon.name);
+    }
+
+    function exportInventoryRows() {
+      const items = [];
+      const readRows = (body, selectClass, customClass, quantitySelector) => {
+        for (const row of body?.querySelectorAll("tr") || []) {
+          const select = row.querySelector(selectClass);
+          const custom = row.querySelector(customClass);
+          const name = select?.value === CUSTOM_VALUE
+            ? custom?.value.trim()
+            : select?.value.trim();
+          if (!name) continue;
+          items.push({
+            name,
+            quantity: quantitySelector
+              ? Math.max(1, exportNumber(row.querySelector(quantitySelector)?.value, 1))
+              : 1
+          });
+        }
+      };
+      readRows(backpackGearBody, ".backpack-gear-select", ".backpack-gear-custom-name");
+      readRows(backpackToolBody, ".backpack-tool-select", ".backpack-tool-custom-name");
+      for (const row of backpackMagicBody?.querySelectorAll("tr") || []) {
+        const name = row.querySelector(".backpack-magic-name")?.value.trim();
+        if (!name) continue;
+        items.push({
+          name,
+          quantity: Math.max(1, exportNumber(row.querySelector(".backpack-magic-quantity")?.value, 1))
+        });
+      }
+      return items;
+    }
+
+    function collectExportCharacter() {
+      const name = characterName.value.trim() || "New Character";
+      const mainLevel = getLevel(levelInput) ?? 1;
+      const classes = [{
+        role: "主职",
+        name: currentMainClassName(),
+        subclass: currentMainSubclass() || null,
+        level: mainLevel
+      }];
+      if (multiClassSelect.value) {
+        classes.push({
+          role: "兼职1",
+          name: currentMultiClassName(),
+          subclass: currentMultiSubclass() || null,
+          level: getLevel(multiLevelInput) ?? null
+        });
+      }
+      for (const entry of getExtraMultiEntries()) {
+        const level = entry.classSelect.value ? getLevel(entry.levelInput) : null;
+        const className = entry.classSelect.value === CUSTOM_VALUE
+          ? "自定义职业"
+          : entry.classSelect.value;
+        classes.push({
+          role: `兼职${classes.length}`,
+          name: className || null,
+          subclass: entry.subclassSelect.value || null,
+          level
+        });
+      }
+
+      const abilities = {};
+      for (const key of EXPORT_ABILITY_KEYS) {
+        const total = exportNumber(exportElementText(`ability-${key}-value`), 10);
+        const initial = exportNumber(exportFieldValue(`ability-${key}-initial`), 10);
+        const background = exportNumber(exportFieldValue(`ability-${key}-background`), 0);
+        const growth = exportNumber(exportFieldValue(`ability-${key}-growth`), 0);
+        const replacement = exportFieldValue(`ability-${key}-correction`);
+        const saveCorrection = exportFieldValue(`save-${key}-correction`);
+        const saveProficient = Boolean(
+          document.querySelector(`.save-prof-toggle[data-ability="${key}"]`)?.checked
+        );
+        abilities[key] = {
+          key,
+          label: EXPORT_ABILITY_CN[key],
+          total,
+          initial,
+          background,
+          growth,
+          misc: total - initial - background - growth,
+          replacement: replacement && Number.isFinite(Number(replacement))
+            ? Number(replacement)
+            : null,
+          modifier: exportNumber(exportElementText(`mod-${key}`), Math.floor((total - 10) / 2)),
+          save: {
+            proficient: saveProficient,
+            bonus: exportNumber(exportElementText(`save-${key}`), 0),
+            misc: saveCorrection && Number.isFinite(Number(saveCorrection))
+              ? Math.trunc(Number(saveCorrection))
+              : 0
+          }
+        };
+      }
+
+      const skills = exportSkillRows();
+      const spells = exportCantripRows();
+      const features = exportFeatureList();
+      const weapons = exportWeaponRows();
+      const items = exportInventoryRows();
+      const totalLevel = Math.max(
+        1,
+        getCombatTotalLevel().total || classes.reduce((sum, entry) => sum + (entry.level || 0), 0)
+      );
+      const pb = exportNumber(exportElementText("builder-pb"), Math.floor((totalLevel + 7) / 4));
+      const spellSlots = {};
+      for (let level = 1; level <= 9; level += 1) {
+        const count = exportNumber(exportElementText(`spell-slot-${level}`), 0);
+        if (count > 0) spellSlots[level] = count;
+      }
+      const spellAbilityName = combatSpellAbility.value ||
+        ({
+          int: "智力", wis: "感知", cha: "魅力"
+        }[spellAbilityMap[classSelect.value] || "int"] || "智力");
+      const spellAbilityKey = EXPORT_ABILITY_KEY_BY_CN[spellAbilityName] ||
+        spellAbilityMap[classSelect.value] || "int";
+      const armorNameRaw = equipmentArmorName.value;
+      const armorName = armorNameRaw === CUSTOM_VALUE || armorNameRaw === "自定义"
+        ? equipmentArmorCustomName.value.trim()
+        : armorNameRaw.trim();
+      const shieldEquipped = equipmentShieldEquipped.value === "是";
+      const shieldBonus = shieldEquipped ? exportNumber(equipmentShieldAc.value, 0) : 0;
+      const hp = exportNumber(combatHp.value, 0);
+      const hitDiceText = combatHitDice.textContent.trim();
+      const hitDiceMatch = hitDiceText.match(/(\d+)d(\d+)/);
+      const mainDie = getClassHitDie(classSelect);
+      const backgroundName = backgroundSelect.value === CUSTOM_VALUE
+        ? "自定义背景"
+        : backgroundSelect.value;
+      const raceName = raceSelect.value === CUSTOM_VALUE
+        ? customRaceInput.value.trim()
+        : raceSelect.value;
+
+      return {
+        name,
+        player: exportFieldValue("builder-player-name"),
+        race: raceName,
+        subrace: subraceSelect.value,
+        alignment: alignmentSelect.value,
+        faith: exportFieldValue("builder-faith"),
+        age: exportFieldValue("builder-age") ? exportNumber(exportFieldValue("builder-age"), null) : null,
+        gender: exportFieldValue("builder-gender"),
+        height: exportFieldValue("builder-height") || null,
+        weight: exportFieldValue("builder-weight") || null,
+        hometown: exportFieldValue("builder-hometown"),
+        background: backgroundName,
+        appearance: exportFieldValue("builder-appearance"),
+        personality: [
+          exportFieldValue("builder-personality-1"),
+          exportFieldValue("builder-personality-2")
+        ].filter(Boolean).join("\n"),
+        ideal: exportFieldValue("builder-ideal"),
+        bond: exportFieldValue("builder-bond"),
+        flaw: exportFieldValue("builder-flaw"),
+        story: exportFieldValue("builder-background-story"),
+        classes,
+        totalLevel,
+        proficiencyBonus: pb,
+        abilities,
+        skills,
+        spells,
+        features,
+        weapons,
+        items,
+        hp,
+        hitDice: {
+          current: hitDiceMatch ? Number(hitDiceMatch[1]) : totalLevel,
+          max: totalLevel,
+          dieSize: hitDiceMatch ? Number(hitDiceMatch[2]) : mainDie
+        },
+        initiative: exportNumber(combatInitiative.value, 0),
+        ac: exportNumber(combatAc.value, 10),
+        dc: exportNumber(combatSpellDc.value, 0),
+        spellAttack: exportNumber(combatSpellAttack.value, 0),
+        passivePerception: exportNumber(combatPassive.value, 10),
+        speed: exportNumber(combatSpeed.value, 30),
+        size: combatSize.value || "中型",
+        darkvision: exportNumber(combatDarkvision.value, 0),
+        spellcastingAbility: spellAbilityName,
+        spellcastingAbilityKey: spellAbilityKey,
+        spellSlots,
+        maxPrepared: exportNumber(spellPreparedCount.value, null),
+        resistances: combatResistance.value.split(/[、，,]/).map((v) => v.trim()).filter(Boolean),
+        immunities: combatImmunity.value.split(/[、，,]/).map((v) => v.trim()).filter(Boolean),
+        advantages: combatAdvantage.value.split(/[、，,]/).map((v) => v.trim()).filter(Boolean),
+        armor: {
+          type: equipmentArmorType.value,
+          name: armorName || null,
+          ac: exportNumber(equipmentArmorAc.value, 0),
+          stealth: equipmentArmorStealth.value
+        },
+        shield: {
+          equipped: shieldEquipped,
+          bonus: shieldBonus,
+          name: exportFieldValue("equipment-shield-name")
+        },
+        currencyGp: exportNumber(exportElementText("ledger-balance"), 0)
+      };
+    }
+
+    function downloadJsonPayload(data, filename) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json;charset=utf-8"
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function downloadBuilderJson() {
@@ -11243,8 +12321,462 @@ ${buildIframeZoomActions()}
       setBuilderSaveStatus("已导出 JSON。");
     }
 
+    function exportSpellMeta(spell) {
+      return {
+        school: spell.school || "",
+        casting_time: spell.castingTime || "",
+        range: spell.range || "",
+        components: spell.components || "",
+        duration: spell.duration || "",
+        concentration: /专注/.test(spell.duration || ""),
+        ritual: /仪式/.test(spell.castingTime || ""),
+        english: "",
+        source: null
+      };
+    }
+
+    function exportSkillProficiency(state) {
+      if (state === 2) return "expertise";
+      if (state === 1) return "proficient";
+      return "none";
+    }
+
+    function buildOwlbearExport(character) {
+      const abilities = {};
+      for (const key of EXPORT_ABILITY_KEYS) {
+        const ability = character.abilities[key];
+        abilities[key] = {
+          total: ability.total,
+          initial: ability.initial,
+          background: ability.background,
+          growth: ability.growth,
+          misc: ability.misc,
+          modifier: ability.modifier,
+          save: {
+            proficient: ability.save.proficient,
+            bonus: ability.save.bonus,
+            misc: ability.save.misc
+          }
+        };
+      }
+
+      const classes = character.classes.slice(0, 3).map((entry) => ({
+        role: entry.role,
+        name: entry.name || null,
+        subclass: entry.subclass || null,
+        level: entry.level ?? null
+      }));
+      while (classes.length < 3) {
+        classes.push({
+          role: classes.length === 0 ? "主职" : `兼职${classes.length}`,
+          name: null,
+          subclass: null,
+          level: null
+        });
+      }
+
+      const spellSlots = {};
+      for (const [level, count] of Object.entries(character.spellSlots)) {
+        if (count > 0) spellSlots[String(level)] = { current: count, max: count };
+      }
+      const cantrips = character.spells
+        .filter((spell) => spell.level === 0)
+        .map((spell) => ({
+          level: 0,
+          name: spell.name,
+          description: spell.description,
+          meta: exportSpellMeta(spell)
+        }));
+      const prepared = character.spells
+        .filter((spell) => spell.level > 0)
+        .map((spell) => ({
+          level: spell.level,
+          name: spell.name,
+          group: 1,
+          description: spell.description,
+          meta: exportSpellMeta(spell)
+        }));
+      const currency = Math.trunc(character.currencyGp || 0);
+      const diceParts = [
+        `力量:${character.abilities.str.total} 敏捷:${character.abilities.dex.total} 体质:${character.abilities.con.total} 智力:${character.abilities.int.total} 感知:${character.abilities.wis.total} 魅力:${character.abilities.cha.total}`,
+        `hp:${character.hp} hpmax:${character.hp}`,
+        `先攻:${character.initiative} ac:${character.ac} dc:${character.dc} pp:${character.passivePerception} 熟练:${character.proficiencyBonus}`
+      ];
+      for (const skill of character.skills) {
+        diceParts.push(`${skill.name}${skill.state >= 1 ? "*" : ""}:${skill.total}`);
+      }
+      const armorDexCap = (() => {
+        const text = armorData[character.armor.name]?.ac || "";
+        const match = text.match(/最多\s*(\d+)/);
+        return match ? Number(match[1]) : null;
+      })();
+
+      return {
+        schema_version: "0.3",
+        meta: {
+          template_name: character.name,
+          template_version: "ver.",
+          layout_version: "v1.0.12-2014mode",
+          ruleset: null,
+          source_file: "",
+          parsed_at: new Date().toISOString()
+        },
+        identity: {
+          character_name: character.name,
+          display_name: character.name,
+          player: character.player,
+          race: { name: character.race, subrace: character.subrace || null },
+          alignment: character.alignment,
+          faith: character.faith || null,
+          age: character.age,
+          gender: character.gender,
+          height: character.height,
+          weight: character.weight,
+          hometown: character.hometown || null,
+          languages: [],
+          tool_proficiencies: []
+        },
+        classes,
+        total_level: character.totalLevel,
+        abilities,
+        core_stats: {
+          proficiency_bonus: character.proficiencyBonus,
+          initiative: character.initiative,
+          ac: character.ac,
+          dc: character.dc,
+          dc_ability: character.spellcastingAbility,
+          passive_perception: character.passivePerception,
+          speed: character.speed,
+          size: character.size,
+          hp: { current: character.hp, max: character.hp, temp: 0 },
+          hit_dice: {
+            current: character.hitDice.current,
+            max: character.hitDice.max,
+            die_size: character.hitDice.dieSize
+          }
+        },
+        defenses: {
+          resistances: character.resistances,
+          immunities: character.immunities,
+          advantages: character.advantages,
+          disadvantages: []
+        },
+        skills: character.skills.map((skill) => ({
+          name: skill.name,
+          ability: skill.ability,
+          proficiency: exportSkillProficiency(skill.state),
+          total: skill.total,
+          misc_bonus: exportNumber(skill.correction, 0)
+        })),
+        combat: {
+          armor: {
+            name: character.armor.name,
+            ac_base: character.armor.ac || character.ac,
+            dex_bonus_cap: armorDexCap,
+            attuned: false,
+            weight: null,
+            equipped: true
+          },
+          shield: {
+            ac_bonus: character.shield.bonus,
+            attuned: false,
+            equipped: character.shield.equipped
+          },
+          weapons: character.weapons.map((weapon) => ({
+            name: weapon.name,
+            proficient: true,
+            attack_bonus: weapon.attackBonus,
+            damage: weapon.damage,
+            damage_type: weapon.damageType,
+            extra_damage: null,
+            extra_damage_type: null,
+            mastery: weapon.mastery,
+            mastery_effect: null,
+            weight: null,
+            ammo_type: null,
+            properties: weapon.properties
+          })),
+          other_equipment: character.items.map((item) => ({
+            name: item.name,
+            quantity: item.quantity
+          }))
+        },
+        spellcasting: {
+          spellcasting_ability: character.spellcastingAbility,
+          save_dc: character.dc,
+          attack_bonus: `D20${character.spellAttack >= 0 ? "+" : ""}${character.spellAttack}`,
+          max_prepared: character.maxPrepared,
+          spell_slots: spellSlots,
+          sorcery_points: null,
+          always_known: [],
+          cantrips_known: cantrips,
+          prepared
+        },
+        features: {
+          class_features: character.features.classFeatures,
+          race_features: character.features.raceFeatures,
+          feats: character.features.feats,
+          fighting_style_feats: character.features.fightingStyleFeats,
+          special_abilities: character.features.specialAbilities
+        },
+        special_resources: [],
+        background: {
+          background_name: character.background,
+          personality: character.personality || null,
+          appearance: character.appearance || null,
+          traits: null,
+          ideals: character.ideal || null,
+          bonds: character.bond || null,
+          flaws: character.flaw || null,
+          story: character.story || null,
+          description: ""
+        },
+        inventory: {
+          currency: {
+            wallet: { gp: currency, pp: 0, ep: 0, sp: 0, cp: 0 },
+            total_gp: currency,
+            total_gp_raw: `${currency}GP`
+          },
+          encumbrance: {
+            equipment_weight: 0,
+            pack1_weight: 0,
+            pack2_weight: 0,
+            total_weight: 0,
+            light_threshold: 0,
+            heavy_threshold: 0,
+            overloaded_threshold: 0,
+            max_capacity: 0
+          },
+          items: [],
+          wondrous_items: [],
+          consumables: []
+        },
+        exports: {
+          dice_bot: `.st ${diceParts.join(" ")}`,
+          embedded_json: null
+        }
+      };
+    }
+
+    function exportSizeCode(size) {
+      const value = String(size || "").trim();
+      if (/超大型/.test(value)) return "huge";
+      if (/超微型/.test(value)) return "tiny";
+      if (/微型/.test(value)) return "tiny";
+      if (/巨型/.test(value)) return "grg";
+      if (/大型/.test(value)) return "lg";
+      if (/小型/.test(value)) return "sm";
+      if (/中型/.test(value)) return "med";
+      return "med";
+    }
+
+    function buildFvttExport(character) {
+      const now = Date.now();
+      const abilities = {};
+      for (const key of EXPORT_ABILITY_KEYS) {
+        const ability = character.abilities[key];
+        abilities[key] = {
+          value: ability.total,
+          proficient: ability.save.proficient ? 1 : 0,
+          max: null,
+          bonuses: {
+            check: "",
+            save: ability.save.misc ? String(ability.save.misc) : "",
+            skill: ""
+          }
+        };
+      }
+
+      const skills = {};
+      for (const skill of character.skills) {
+        skills[skill.abbr] = {
+          value: skill.state,
+          ability: skill.ability,
+          bonuses: {
+            check: skill.correction ?? "",
+            pass: "",
+            save: ""
+          }
+        };
+      }
+
+      const spellSlots = {};
+      for (const [level, count] of Object.entries(character.spellSlots)) {
+        if (count > 0) spellSlots[`spell${level}`] = { value: count, override: null };
+      }
+      const currency = Math.trunc(character.currencyGp || 0);
+
+      return {
+        name: character.name,
+        type: "character",
+        img: "icons/svg/item-bag.svg",
+        system: {
+          abilities,
+          attributes: {
+            ac: { flat: character.ac, calc: "flat", formula: "" },
+            hp: {
+              value: character.hp,
+              max: character.hp,
+              temp: 0,
+              tempmax: null,
+              bonuses: { successes: 0, failures: 0 }
+            },
+            init: { ability: "", bonus: "" },
+            movement: {
+              burrow: null,
+              climb: null,
+              fly: null,
+              swim: null,
+              walk: character.speed,
+              units: null,
+              hover: false
+            },
+            attunement: { max: 3 },
+            senses: {
+              darkvision: character.darkvision || 0,
+              blindsight: null,
+              tremorsense: null,
+              truesight: null,
+              units: null,
+              special: ""
+            },
+            spellcasting: character.spellcastingAbilityKey,
+            death: { success: 0, failure: 0 },
+            exhaustion: 0,
+            inspiration: false
+          },
+          details: {
+            biography: { value: character.story || "", public: "" },
+            alignment: character.alignment || "",
+            race: character.race || "",
+            background: character.background || "",
+            originalClass: "",
+            xp: { value: 0 },
+            appearance: character.appearance || "",
+            trait: character.personality || "",
+            ideal: character.ideal || "",
+            bond: character.bond || "",
+            flaw: character.flaw || ""
+          },
+          traits: {
+            size: exportSizeCode(character.size),
+            di: { value: [], bypasses: [], custom: character.immunities.join("；") },
+            dr: { value: [], bypasses: [], custom: character.resistances.join("；") },
+            dv: { value: [], bypasses: [], custom: "" },
+            ci: { value: [], custom: "" },
+            languages: { value: [], custom: "" },
+            weaponProf: { value: [], custom: "" },
+            armorProf: { value: [], custom: "" }
+          },
+          currency: { pp: 0, gp: currency, ep: 0, sp: 0, cp: 0 },
+          skills,
+          tools: {},
+          spells: spellSlots,
+          bonuses: {
+            mwak: { attack: "", damage: "" },
+            rwak: { attack: "", damage: "" },
+            msak: { attack: "", damage: "" },
+            rsak: { attack: "", damage: "" },
+            abilities: { check: "", save: "", skill: "" },
+            spell: { dc: "" }
+          },
+          resources: {
+            primary: { value: null, max: null, sr: false, lr: false, label: "" },
+            secondary: { value: null, max: null, sr: false, lr: false, label: "" },
+            tertiary: { value: null, max: null, sr: false, lr: false, label: "" }
+          }
+        },
+        prototypeToken: {
+          name: character.name,
+          displayName: 30,
+          actorLink: true,
+          appendNumber: false,
+          prependAdjective: false,
+          texture: {
+            src: "icons/svg/item-bag.svg",
+            scaleX: 1,
+            scaleY: 1,
+            offsetX: 0,
+            offsetY: 0,
+            rotation: 0,
+            tint: null
+          },
+          width: 1,
+          height: 1,
+          lockRotation: false,
+          rotation: 0,
+          alpha: 1,
+          disposition: 1,
+          displayBars: 50,
+          bar1: { attribute: "attributes.hp" },
+          bar2: { attribute: null },
+          light: {
+            alpha: 0.5,
+            angle: 360,
+            bright: 0,
+            coloration: 1,
+            dim: 0,
+            attenuation: 0.5,
+            luminosity: 0.5,
+            saturation: 0,
+            contrast: 0,
+            shadows: 0,
+            animation: { type: null, speed: 5, intensity: 5, reverse: false },
+            darkness: { min: 0, max: 1 },
+            color: null
+          },
+          sight: {
+            enabled: true,
+            range: 0,
+            angle: 360,
+            visionMode: "basic",
+            color: null,
+            attenuation: 0.1,
+            brightness: 0,
+            saturation: 0,
+            contrast: 0
+          },
+          detectionModes: [],
+          flags: {},
+          randomImg: false
+        },
+        items: [],
+        effects: [],
+        folder: null,
+        flags: {},
+        _stats: {
+          systemId: "dnd5e",
+          systemVersion: "2.4.1",
+          coreVersion: "11.315",
+          createdTime: now,
+          modifiedTime: now,
+          lastModifiedBy: ""
+        }
+      };
+    }
+
+    function exportOwlbearJson() {
+      saveBuilderData();
+      const character = collectExportCharacter();
+      const data = buildOwlbearExport(character);
+      const safeName = (character.name || "角色卡").replace(/[\\/:*?"<>|]/g, "_");
+      const date = new Date().toISOString().slice(0, 10);
+      downloadJsonPayload(data, `owlbear_${safeName}_${date}.json`);
+      setBuilderSaveStatus("已导出枭熊 JSON。");
+    }
+
+    function exportFvttJson() {
+      saveBuilderData();
+      const character = collectExportCharacter();
+      const data = buildFvttExport(character);
+      const safeName = (character.name || "角色卡").replace(/[\\/:*?"<>|]/g, "_");
+      const date = new Date().toISOString().slice(0, 10);
+      downloadJsonPayload(data, `fvtt_${safeName}_${date}.json`);
+      setBuilderSaveStatus("已导出 FVTT JSON。");
+    }
+
     function canImportOfflineHtml() {
-      return window.location.hostname === "astratide.github.io";
+      return true;
     }
 
     async function importOfflineHtml(file) {
@@ -11275,6 +12807,7 @@ ${buildIframeZoomActions()}
           // 本地存储不可用时仍然允许导入。
         }
 
+        await ensureRohExtensionForData(data);
         restoreBuilderData(data);
         saveBuilderData();
         setBuilderSaveStatus("已导入离线 HTML 角色卡。");
@@ -11335,6 +12868,7 @@ ${buildIframeZoomActions()}
           // 本地存储不可用时仍然允许导入。
         }
 
+        await ensureRohExtensionForData(data);
         restoreBuilderData(data);
         saveBuilderData();
         setBuilderSaveStatus("已导入 JSON。");
@@ -11343,9 +12877,60 @@ ${buildIframeZoomActions()}
       }
     }
 
+    function setImportExportMenuOpen(open) {
+      if (!builderImportExportMenu || !builderImportExportToggle) return;
+      builderImportExportMenu.hidden = !open;
+      builderImportExportToggle.setAttribute("aria-expanded", String(open));
+      if (!open) {
+        setPngMenuOpen(false);
+        setJsonExportMenuOpen(false);
+      }
+    }
+
     function initializeBuilderPersistence() {
       builderClearData.addEventListener("click", clearBuilderData);
-      builderExportJson.addEventListener("click", downloadBuilderJson);
+      builderExportJson?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setJsonExportMenuOpen(builderJsonExportMenu.hidden);
+      });
+      builderExportCharacterJson?.addEventListener("click", () => {
+        downloadBuilderJson();
+        setJsonExportMenuOpen(false);
+        setImportExportMenuOpen(false);
+      });
+      builderExportOwlbearJson?.addEventListener("click", () => {
+        exportOwlbearJson();
+        setJsonExportMenuOpen(false);
+        setImportExportMenuOpen(false);
+      });
+      builderExportFvttJson?.addEventListener("click", () => {
+        exportFvttJson();
+        setJsonExportMenuOpen(false);
+        setImportExportMenuOpen(false);
+      });
+      builderImportExportToggle?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        closeSaveManager();
+        setImportExportMenuOpen(builderImportExportMenu.hidden);
+      });
+      builderImportExportMenu?.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.id === "builder-export-png" || button.id === "builder-export-json") return;
+        setImportExportMenuOpen(false);
+      });
+      document.addEventListener("pointerdown", (event) => {
+        if (!builderImportExportMenu || builderImportExportMenu.hidden) return;
+        if (builderImportExportMenu.contains(event.target) ||
+            builderImportExportToggle.contains(event.target)) return;
+        setImportExportMenuOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || builderImportExportMenu?.hidden) return;
+        setImportExportMenuOpen(false);
+        builderImportExportToggle.focus();
+      });
+      initializeSaveManager();
       builderExportHtml.addEventListener("click", exportOfflineHtml);
       setupOfflineHtmlImport();
       builderExportPng.addEventListener("click", (event) => {
@@ -11363,10 +12948,19 @@ ${buildIframeZoomActions()}
         if (builderPngMenu.contains(event.target) || builderExportPng.contains(event.target)) return;
         setPngMenuOpen(false);
       });
+      document.addEventListener("pointerdown", (event) => {
+        if (!builderJsonExportMenu || builderJsonExportMenu.hidden) return;
+        if (builderJsonExportMenu.contains(event.target) || builderExportJson.contains(event.target)) return;
+        setJsonExportMenuOpen(false);
+      });
       document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !builderPngMenu.hidden) {
+        if (event.key !== "Escape") return;
+        if (!builderPngMenu.hidden) {
           setPngMenuOpen(false);
           builderExportPng.focus();
+        } else if (builderJsonExportMenu && !builderJsonExportMenu.hidden) {
+          setJsonExportMenuOpen(false);
+          builderExportJson.focus();
         }
       });
       builderImportJson.addEventListener("click", () => builderImportFile.click());
@@ -12023,6 +13617,8 @@ ${buildIframeZoomActions()}
     }
 
     function updateSummary() {
+      const psionTalentButton = document.getElementById("psion-talent-lookup");
+      if (psionTalentButton) psionTalentButton.hidden = getPsionLevel() <= 0;
       updateSubclassLevelColor();
       applyHpGrowthDefault();
       const parts = [];
@@ -13302,6 +14898,10 @@ ${lines.join("\n")}
       syncClassFeatureEditors();
     });
     customMultiSubclassInput.addEventListener("input", updateSummary);
+    bindCustomFeatureNamePasteGuard(customClassInput, mainClassFeatureText);
+    bindCustomFeatureNamePasteGuard(customSubclassInput, mainSubclassFeatureText);
+    bindCustomFeatureNamePasteGuard(customMultiClassInput, multiClassFeatureText);
+    bindCustomFeatureNamePasteGuard(customMultiSubclassInput, multiSubclassFeatureText);
 
     classReset.addEventListener("click", () => {
       classSelect.value = "";
@@ -14541,6 +16141,75 @@ ${lines.join("\n")}
       } catch (error) {
         // 私设扩展状态读取失败时保持默认关闭。
       }
+    }
+
+    function dataUsesRohExtension(data) {
+      if (data?.extensions && Object.prototype.hasOwnProperty.call(data.extensions, "ROH")) {
+        return Boolean(data.extensions.ROH);
+      }
+      if (data?.privateExtensions && Object.prototype.hasOwnProperty.call(data.privateExtensions, "ROH")) {
+        return Boolean(data.privateExtensions.ROH);
+      }
+      const dataExtension = window.ROH_EXTENSION;
+      if (!dataExtension) return false;
+      const values = new Map((data?.staticControls || []).map((entry) => [entry.key, entry.value]));
+      const classValues = [
+        values.get("#builder-class"),
+        values.get("#builder-multi-class")
+      ].filter(Boolean);
+      const rohClasses = Object.keys(dataExtension.classes || {});
+      if (classValues.some((value) => rohClasses.includes(value))) return true;
+      const subclassValues = [
+        values.get("#builder-subclass"),
+        values.get("#builder-multi-subclass")
+      ].filter(Boolean);
+      const rohSubclasses = Object.values(dataExtension.classes || {})
+        .flatMap((entry) => (entry.subclasses || []).map((item) => item.name));
+      if (subclassValues.some((value) => rohSubclasses.includes(value))) return true;
+      const rohRaces = (dataExtension.races || []).map((item) => item.name);
+      if (rohRaces.includes(values.get("#builder-race"))) return true;
+      const rohBackgrounds = Object.values(dataExtension.backgrounds || {})
+        .flatMap((list) => Array.isArray(list) ? list : [])
+        .map((item) => item.label || item.name);
+      if (rohBackgrounds.includes(values.get("#builder-background"))) return true;
+      const rowValues = [
+        ...(data?.featRows || []),
+        ...(data?.combatFeatRows || []),
+        ...(data?.specialAbilityRows || [])
+      ].flatMap((row) => (row.controls || []).map((control) => control.value))
+        .filter(Boolean);
+      const rohFeatNames = Object.values(dataExtension.raceFeats || {})
+        .flat()
+        .map((feat) => feat.name);
+      if (rowValues.some((value) => rohFeatNames.includes(value))) return true;
+      if (rowValues.some((value) => typeof value === "string" && /\(ROH\)/.test(value))) return true;
+      return false;
+    }
+
+    function setRohExtensionStateEnabled() {
+      const extensionSelect = document.getElementById("builder-extension-select");
+      if (extensionSelect) extensionSelect.value = "ROH";
+      try {
+        localStorage.setItem("dnd5e2024.privateExtension", "ROH");
+      } catch (error) {
+        // 扩展持久化失败不影响本次导入。
+      }
+    }
+
+    function ensureRohExtensionForDataSync(data) {
+      if (!dataUsesRohExtension(data) || rohExtensionActive) return false;
+      if (!window.ROH_EXTENSION) return false;
+      setRohExtensionStateEnabled();
+      applyRohExtension(window.ROH_EXTENSION);
+      return true;
+    }
+
+    async function ensureRohExtensionForData(data) {
+      if (!dataUsesRohExtension(data) || rohExtensionActive) return false;
+      const extensionData = window.ROH_EXTENSION || await loadRohExtensionScript();
+      setRohExtensionStateEnabled();
+      applyRohExtension(extensionData);
+      return true;
     }
 
     for (const field of [spellCasterLevel, spellCantripCount, spellPreparedCount]) {
